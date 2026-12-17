@@ -214,6 +214,7 @@ footer.credit{max-width:760px;margin:0 auto;padding:0 16px 24px;font-size:13px;c
 const NT_BROKERS = (typeof window !== 'undefined' && window.NT_BROKERS) || [
   'wss://broker.emqx.io:8084/mqtt',
   'wss://broker.hivemq.com:8884/mqtt',
+  'wss://public:public@public.cloud.shiftr.io', // port 443, for networks that only allow web ports
 ];
 const NT_TOPIC = 'nighttable/v2/';
 
@@ -239,7 +240,9 @@ function mqPacket(head, ...parts) {
 }
 class MqttWs {
   constructor(url, onMsg, onState) {
-    this.url = url; this.onMsg = onMsg; this.onState = onState;
+    const m = /^(wss?:\/\/)([^:@\/]+):([^@\/]*)@(.*)$/.exec(url); // user:password@ goes in the MQTT login, not the address
+    this.url = m ? m[1] + m[4] : url; this.user = m ? decodeURIComponent(m[2]) : ''; this.pass = m ? decodeURIComponent(m[3]) : '';
+    this.onMsg = onMsg; this.onState = onState;
     this.subs = new Set(); this.ready = false; this.fails = 0; this.pid = 1; this.closed = false;
     this.connect();
   }
@@ -251,8 +254,12 @@ class MqttWs {
     this.ws = ws; this.buf = new Uint8Array(0);
     const hello = setTimeout(() => { if (this.ws === ws && !this.ready) { try { ws.close(); } catch (e) {} } }, 10000);
     ws.onopen = () => {
-      const flags = new Uint8Array([0, 4, 77, 81, 84, 84, 4, 2, 0, 60]); // "MQTT", level 4, clean session, keepalive 60s
-      ws.send(mqPacket(0x10, flags, mqStr('nt' + ntRid(16))));
+      const f = 2 | (this.user ? 0x80 : 0) | (this.user && this.pass ? 0x40 : 0);
+      const flags = new Uint8Array([0, 4, 77, 81, 84, 84, 4, f, 0, 60]); // "MQTT", level 4, clean session, keepalive 60s
+      const parts = [flags, mqStr('nt' + ntRid(16))];
+      if (this.user) parts.push(mqStr(this.user));
+      if (this.user && this.pass) parts.push(mqStr(this.pass));
+      ws.send(mqPacket(0x10, ...parts));
     };
     ws.onmessage = e => { if (this.ws === ws) this.feed(new Uint8Array(e.data)); };
     ws.onclose = ws.onerror = () => {
