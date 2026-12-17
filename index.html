@@ -144,7 +144,10 @@ footer.credit{max-width:760px;margin:0 auto;padding:0 16px 24px;font-size:13px;c
           <div><label for="blinds">Blinds</label><select id="blinds"><option value="5/10">5 / 10</option><option value="10/20" selected>10 / 20</option><option value="25/50">25 / 50</option><option value="50/100">50 / 100</option></select></div>
           <div><label for="stack">Starting chips</label><select id="stack"><option>1000</option><option selected>2000</option><option>5000</option><option>10000</option></select></div>
         </div>
-        <div><label for="timer">Time to act</label><select id="timer"><option value="0">No limit</option><option value="30">30 seconds</option><option value="45" selected>45 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option></select></div>
+        <div class="row">
+          <div><label for="timer">Time to act</label><select id="timer"><option value="0">No limit</option><option value="30">30 seconds</option><option value="45" selected>45 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option></select></div>
+          <div><label for="maxbuy">Buy-ins per player</label><select id="maxbuy"><option value="1">1 (no rebuys)</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option><option value="0">Unlimited</option></select></div>
+        </div>
         <button class="pri" type="submit">Start table</button>
         <p class="note" style="margin:0">Your phone deals the cards, so keep this page open and your screen on while you play.</p>
       </form>
@@ -184,6 +187,7 @@ footer.credit{max-width:760px;margin:0 auto;padding:0 16px 24px;font-size:13px;c
         <div><label for="sBlinds">Blinds (from next hand)</label><select id="sBlinds"><option value="5/10">5 / 10</option><option value="10/20">10 / 20</option><option value="25/50">25 / 50</option><option value="50/100">50 / 100</option><option value="100/200">100 / 200</option><option value="200/400">200 / 400</option></select></div>
         <div><label for="sTimer">Time to act</label><select id="sTimer"><option value="0">No limit</option><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option></select></div>
       </div>
+      <div><label for="sBuy">Buy-ins per player</label><select id="sBuy"><option value="1">1 (no rebuys)</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="0">Unlimited</option></select></div>
       <button id="sSave" type="button">Save settings</button>
       <div id="kickList" class="list"></div>
       <button id="closeTbl" class="dan" type="button">Close this table</button>
@@ -525,9 +529,11 @@ function forceFold(state0, secret, id) {
 
 const Engine = { RANKS, SUITS, rk, st, cardStr, eval5, bestHand, handName, describeCards, shuffledDeck, startHand, act, legal, forceFold, potTotal, eligible };
 
-
 </script>
 <script>
+// Buy-in limit: settings.maxBuy 0/undefined = unlimited. Returns -1 for unlimited, else buy-ins left.
+function buyinsLeft(t, seat) { const m = t.settings.maxBuy || 0; return m ? Math.max(0, m - (seat.buyins || 1)) : -1; }
+function buyText(t) { const m = t.settings.maxBuy || 0; return m ? (m === 1 ? '1 buy-in each, no rebuys' : m + ' buy-ins each') : 'unlimited buy-ins'; }
 {
 const E = Engine;
 const $ = id => document.getElementById(id);
@@ -590,7 +596,7 @@ $('newForm').addEventListener('submit', e => {
   const [sb, bb] = $('blinds').value.split('/').map(Number);
   const c = Array.from({ length: 4 }, () => CODE_CH[Math.floor(rand() * CODE_CH.length)]).join('');
   myId = 'u' + rid();
-  const S = { code: c, keys: { [me]: myId }, host: myId, status: 'open', created: Date.now(), rev: 1, settings: { sb, bb, start: Number($('stack').value), timer: Number($('timer').value) },
+  const S = { code: c, keys: { [me]: myId }, host: myId, status: 'open', created: Date.now(), rev: 1, settings: { sb, bb, start: Number($('stack').value), timer: Number($('timer').value), maxBuy: Number($('maxbuy').value) },
     seats: [{ id: myId, name: nick, stack: Number($('stack').value), buyins: 1, away: false }], bank: {}, button: null, handNo: 0, hand: null, deadline: 0, auto: true, nextAt: 0, paused: false, msg: '' };
   startHosting(c, { S, secret: null }, true);
 });
@@ -707,7 +713,7 @@ function guestCmd(id, c) {
   if (c === 'leave') { if (inLiveHand(S, id)) hs = E.forceFold(S, secret, id).state; markOut(hs, id); afterChange(); }
   else if (c === 'away') seat.away = true;
   else if (c === 'back') seat.away = false;
-  else if (c === 'rebuy' && seat.stack === 0 && !inAnyHand(S, id)) { seat.stack = S.settings.start; seat.buyins = (seat.buyins || 1) + 1; seat.away = false; S.msg = seat.name + ' bought back in'; }
+  else if (c === 'rebuy' && seat.stack === 0 && !inAnyHand(S, id) && buyinsLeft(S, seat) !== 0) { seat.stack = S.settings.start; seat.buyins = (seat.buyins || 1) + 1; seat.away = false; S.msg = seat.name + ' bought back in'; }
   commit();
 }
 function voidHand(S, msg) {
@@ -949,7 +955,11 @@ function render() {
   if (!mySeat) sa = cl ? '' : `<div class="bar"><button class="pri" data-s="sit">Take a seat</button></div>`;
   else {
     const btns = [];
-    if (mySeat.stack === 0 && !inAnyHand(t, myId)) btns.push(`<button class="pri" data-s="rebuy">Buy back in for ${fmt(t.settings.start)}</button>`);
+    if (mySeat.stack === 0 && !inAnyHand(t, myId)) {
+      const left = buyinsLeft(t, mySeat);
+      if (left !== 0) btns.push(`<button class="pri" data-s="rebuy">Buy back in for ${fmt(t.settings.start)}${left > 0 ? ' (' + left + ' left)' : ''}</button>`);
+      else btns.push(`<button disabled>No buy-ins left (${t.settings.maxBuy} used)</button>`);
+    }
     if (mySeat.away) btns.push('<button class="pri" data-s="back">I\'m back</button>');
     else btns.push('<button data-s="away">Sit out</button>');
     btns.push('<button data-s="leave">Leave seat</button>');
@@ -970,6 +980,7 @@ function render() {
     const sbv = t.settings.sb + '/' + t.settings.bb;
     if (document.activeElement !== $('sBlinds')) { if (![...$('sBlinds').options].some(o => o.value === sbv)) $('sBlinds').add(new Option(sbv.replace('/', ' / '), sbv)); $('sBlinds').value = sbv; }
     if (document.activeElement !== $('sTimer')) $('sTimer').value = String(t.settings.timer);
+    if (document.activeElement !== $('sBuy')) $('sBuy').value = String(t.settings.maxBuy || 0);
     setHTML('kickList', seats.filter(s => s.id !== myId).map(s => `<div class="tbl"><span style="color:inherit">${esc(s.name)}</span><button type="button" data-kick="${esc(s.id)}">Remove</button></div>`).join(''));
   }
   if (h) {
@@ -985,8 +996,8 @@ function render() {
   const all = seats.map(s => ({ name: s.name, stack: (hp(s.id) && !h.done) ? hp(s.id).stack + hp(s.id).total : s.stack, buyins: s.buyins || 1 }))
     .concat(Object.values(t.bank || {}).map(b => ({ name: b.name + ' (left)', stack: b.stack, buyins: b.buyins || 1 })));
   all.sort((a, b) => (b.stack - b.buyins * t.settings.start) - (a.stack - a.buyins * t.settings.start));
-  setHTML('board2', `<table><thead><tr><th>Player</th><th class="n">Chips</th><th class="n">Buy-ins</th><th class="n">Up / down</th></tr></thead><tbody>${all.map(a => { const net = a.stack - a.buyins * t.settings.start; return `<tr><td>${esc(a.name)}</td><td class="n">${fmt(a.stack)}</td><td class="n">${a.buyins}</td><td class="n">${net > 0 ? '+' : ''}${fmt(net)}</td></tr>`; }).join('')}</tbody></table>`);
-  $('foot').textContent = `Table ${t.code} · blinds ${fmt(t.settings.sb)}/${fmt(t.settings.bb)} · ${t.settings.timer ? t.settings.timer + 's to act' : 'no time limit'} · dealt from ${nameOf(t.host)}'s phone · play chips only`;
+  setHTML('board2', `<table><thead><tr><th>Player</th><th class="n">Chips</th><th class="n">Buy-ins</th><th class="n">Up / down</th></tr></thead><tbody>${all.map(a => { const net = a.stack - a.buyins * t.settings.start; return `<tr><td>${esc(a.name)}</td><td class="n">${fmt(a.stack)}</td><td class="n">${a.buyins}${t.settings.maxBuy ? ' of ' + t.settings.maxBuy : ''}</td><td class="n">${net > 0 ? '+' : ''}${fmt(net)}</td></tr>`; }).join('')}</tbody></table>`);
+  $('foot').textContent = `Table ${t.code} · blinds ${fmt(t.settings.sb)}/${fmt(t.settings.bb)} · ${t.settings.timer ? t.settings.timer + 's to act' : 'no time limit'} · ${buyText(t)} · dealt from ${nameOf(t.host)}'s phone · play chips only`;
 }
 
 // raise controls
@@ -1031,8 +1042,8 @@ $('hostBar').addEventListener('click', e => {
 $('sSave').addEventListener('click', () => {
   if (!isHost) return;
   const [sb, bb] = $('sBlinds').value.split('/').map(Number);
-  hs.settings.sb = sb; hs.settings.bb = bb; hs.settings.timer = Number($('sTimer').value);
-  hs.msg = 'Blinds now ' + sb + '/' + bb + ' from the next hand'; commit(); toast('Saved');
+  hs.settings.sb = sb; hs.settings.bb = bb; hs.settings.timer = Number($('sTimer').value); hs.settings.maxBuy = Number($('sBuy').value);
+  hs.msg = 'Blinds now ' + sb + '/' + bb + ' from the next hand · ' + buyText(hs); commit(); toast('Saved');
 });
 $('kickList').addEventListener('click', e => {
   const b = e.target.closest('button[data-kick]'); if (!b || !isHost) return;
