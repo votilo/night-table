@@ -950,11 +950,15 @@ function showGame(c) {
   $('inviteLink').textContent = inviteURL(c); $('inviteBox').classList.remove('hide');
 }
 $('copyLink').addEventListener('click', async () => {
-  const url = inviteURL(code);
+  const url = inviteURL(code); // copy only the bare link, so it pastes cleanly into WeChat or a message
+  try { await navigator.clipboard.writeText(url); toast('Link copied'); return; } catch (e) {}
   try {
-    if (navigator.share && /iPhone|iPad|Android/i.test(navigator.userAgent)) { await navigator.share({ title: 'Night Table', text: 'Join my poker table, code ' + code, url }); return; }
-    await navigator.clipboard.writeText(url); toast('Link copied');
-  } catch (e) { toast('Copy this link: ' + url); }
+    const ta = document.createElement('textarea'); ta.value = url; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, url.length);
+    const ok = document.execCommand('copy'); ta.remove();
+    if (ok) { toast('Link copied'); return; }
+  } catch (e) {}
+  toast('Copy this link: ' + url);
 });
 $('leaveBtn').addEventListener('click', () => {
   if (!isHost && hostConn) send({ t: 'cmd', c: 'leave' });
