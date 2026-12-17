@@ -4,8 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Night Table</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"Inter";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/inter-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/inter-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Big Shoulders Display";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/big-shoulders-display-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Big Shoulders Display";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/big-shoulders-display-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Serif Display";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/dm-serif-display-latin-400-normal.woff2) format("woff2")}
+</style>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#efe6da,#120d0f);--ink:light-dark(#1d1416,#f3ece4);--mute:light-dark(#6d5d5a,#b3a49f);--panel:light-dark(#fffaf3,#1d1618);--line:light-dark(#d9cbbb,#33282a);
 --felt:#5e1424;--felt2:#3f0b17;--rim:#24120e;--card:#fbf7ee;--red:#c8102e;--blk:#15151a;--jade:#17b394;--jade-ink:#062b24;--brass:#e2b65a}
@@ -141,15 +148,15 @@ footer.credit{max-width:760px;margin:0 auto;padding:0 16px 24px;font-size:13px;c
       <form class="box" id="newForm">
         <h2>Start a table</h2>
         <div class="row">
-          <div><label for="blinds">Blinds</label><select id="blinds"><option value="5/10">5 / 10</option><option value="10/20" selected>10 / 20</option><option value="25/50">25 / 50</option><option value="50/100">50 / 100</option></select></div>
-          <div><label for="stack">Starting chips</label><select id="stack"><option>1000</option><option selected>2000</option><option>5000</option><option>10000</option></select></div>
+          <div><label for="blinds">Blinds</label><select id="blinds"><option value="1/2">1 / 2</option><option value="2/5">2 / 5</option><option value="5/10" selected>5 / 10</option><option value="10/20">10 / 20</option><option value="25/50">25 / 50</option></select></div>
+          <div><label for="stack">Starting chips</label><select id="stack"><option>200</option><option>500</option><option selected>1000</option><option>1500</option><option>2000</option></select></div>
         </div>
         <div class="row">
           <div><label for="timer">Time to act</label><select id="timer"><option value="0">No limit</option><option value="30">30 seconds</option><option value="45" selected>45 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option></select></div>
           <div><label for="maxbuy">Buy-ins per player</label><select id="maxbuy"><option value="1">1 (no rebuys)</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option><option value="0">Unlimited</option></select></div>
         </div>
         <button class="pri" type="submit">Start table</button>
-        <p class="note" style="margin:0">Your phone deals the cards, so keep this page open and your screen on while you play.</p>
+        <p class="note" style="margin:0">Your phone deals the cards. If it leaves the page for a while, another player’s phone takes over and you rejoin as a player.</p>
       </form>
     </div>
     <details style="margin-bottom:28px"><summary>How it works</summary>
@@ -157,7 +164,7 @@ footer.credit{max-width:760px;margin:0 auto;padding:0 16px 24px;font-size:13px;c
         <div>1. Start a table. You get a four-letter code and an invite link.</div>
         <div>2. Send the link to friends. They open it, type a name and tap Join. Nobody needs an account.</div>
         <div>3. Once two or more are seated, tap Deal.</div>
-        <div>Phones talk to each other directly, and the starter's phone deals. If that phone closes the page, the game pauses until it comes back. Some mobile networks block direct connections; if a friend can't connect, try Wi-Fi.</div>
+        <div>Messages go through a relay server, so it works on mobile data and Wi-Fi. The starter's phone deals. If it leaves the page for about 15 seconds, another player's phone takes over dealing, and the starter rejoins as a player when they come back. If you opened the link inside WeChat or another app and it won't connect, tap ••• and choose Open in browser.</div>
       </div>
     </details>
   </div>
@@ -184,7 +191,7 @@ footer.credit{max-width:760px;margin:0 auto;padding:0 16px 24px;font-size:13px;c
     <details><summary>Chip counts</summary><div id="board2" style="padding-bottom:12px"></div></details>
     <details id="setBox" class="hide"><summary>Table settings</summary><div class="sheet" style="padding-bottom:14px">
       <div class="row">
-        <div><label for="sBlinds">Blinds (from next hand)</label><select id="sBlinds"><option value="5/10">5 / 10</option><option value="10/20">10 / 20</option><option value="25/50">25 / 50</option><option value="50/100">50 / 100</option><option value="100/200">100 / 200</option><option value="200/400">200 / 400</option></select></div>
+        <div><label for="sBlinds">Blinds (from next hand)</label><select id="sBlinds"><option value="1/2">1 / 2</option><option value="2/5">2 / 5</option><option value="5/10">5 / 10</option><option value="10/20">10 / 20</option><option value="25/50">25 / 50</option><option value="50/100">50 / 100</option><option value="100/200">100 / 200</option><option value="200/400">200 / 400</option></select></div>
         <div><label for="sTimer">Time to act</label><select id="sTimer"><option value="0">No limit</option><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option></select></div>
       </div>
       <div><label for="sBuy">Buy-ins per player</label><select id="sBuy"><option value="1">1 (no rebuys)</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="0">Unlimited</option></select></div>
@@ -197,7 +204,325 @@ footer.credit{max-width:760px;margin:0 auto;padding:0 16px 24px;font-size:13px;c
 </main>
 <footer class="credit">Night Table · play chips only, no real money.</footer>
 <div id="toast" class="toast hide" role="status"></div>
-<script src="peerjs.min.js"></script>
+<script>
+// Night Table relay.
+// Phones never connect to each other directly. Every message goes through public
+// MQTT brokers over secure WebSockets, so it works on mobile data, behind any router,
+// and inside in-app browsers. Each player's link to the dealer is end-to-end encrypted
+// (ECDH P-256 + AES-GCM), so nobody watching the broker can read hole cards.
+// RelayPeer mimics the small part of the PeerJS API the game uses.
+const NT_BROKERS = (typeof window !== 'undefined' && window.NT_BROKERS) || [
+  'wss://broker.emqx.io:8084/mqtt',
+  'wss://broker.hivemq.com:8884/mqtt',
+];
+const NT_TOPIC = 'nighttable/v2/';
+
+const ntEnc = new TextEncoder(), ntDec = new TextDecoder();
+function ntRid(n) { const a = new Uint8Array(n || 12); crypto.getRandomValues(a); return Array.from(a, b => 'abcdefghijkmnpqrstuvwxyz23456789'[b & 31]).join(''); }
+function ntB64(buf) { let s = ''; new Uint8Array(buf).forEach(b => { s += String.fromCharCode(b); }); return btoa(s); }
+function ntUnB64(s) { const b = atob(s); const a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+
+class NtEmitter {
+  constructor() { this._h = {}; }
+  on(e, f) { (this._h[e] = this._h[e] || []).push(f); return this; }
+  emit(e, ...a) { (this._h[e] || []).slice().forEach(f => { try { f(...a); } catch (err) { console.error(err); } }); }
+}
+
+// ---------- a tiny MQTT 3.1.1 client over WebSocket (QoS 0 only) ----------
+function mqStr(s) { const b = ntEnc.encode(s); const o = new Uint8Array(2 + b.length); o[0] = b.length >> 8; o[1] = b.length & 255; o.set(b, 2); return o; }
+function mqPacket(head, ...parts) {
+  const len = parts.reduce((a, p) => a + p.length, 0);
+  const lb = []; let x = len; do { let d = x % 128; x = Math.floor(x / 128); if (x > 0) d |= 128; lb.push(d); } while (x > 0);
+  const out = new Uint8Array(1 + lb.length + len); out[0] = head; out.set(lb, 1);
+  let p = 1 + lb.length; parts.forEach(q => { out.set(q, p); p += q.length; });
+  return out;
+}
+class MqttWs {
+  constructor(url, onMsg, onState) {
+    this.url = url; this.onMsg = onMsg; this.onState = onState;
+    this.subs = new Set(); this.ready = false; this.fails = 0; this.pid = 1; this.closed = false;
+    this.connect();
+  }
+  connect() {
+    if (this.closed) return;
+    let ws;
+    try { ws = new WebSocket(this.url, ['mqtt']); } catch (e) { this.retry(); return; }
+    ws.binaryType = 'arraybuffer';
+    this.ws = ws; this.buf = new Uint8Array(0);
+    const hello = setTimeout(() => { if (this.ws === ws && !this.ready) { try { ws.close(); } catch (e) {} } }, 10000);
+    ws.onopen = () => {
+      const flags = new Uint8Array([0, 4, 77, 81, 84, 84, 4, 2, 0, 60]); // "MQTT", level 4, clean session, keepalive 60s
+      ws.send(mqPacket(0x10, flags, mqStr('nt' + ntRid(16))));
+    };
+    ws.onmessage = e => { if (this.ws === ws) this.feed(new Uint8Array(e.data)); };
+    ws.onclose = ws.onerror = () => {
+      clearTimeout(hello);
+      if (this.ws !== ws) return;
+      this.ws = null; clearInterval(this.pingT);
+      if (this.ready) { this.ready = false; this.onState(); }
+      this.retry();
+    };
+  }
+  retry() {
+    if (this.closed) return;
+    clearTimeout(this.rt);
+    this.rt = setTimeout(() => this.connect(), Math.min(10000, 800 * Math.pow(1.6, this.fails++)));
+  }
+  feed(chunk) {
+    const b = new Uint8Array(this.buf.length + chunk.length); b.set(this.buf); b.set(chunk, this.buf.length);
+    let p = 0;
+    while (b.length - p >= 2) {
+      let mul = 1, len = 0, i = p + 1, ok = false;
+      for (let k = 0; k < 4 && i < b.length; k++, i++) { len += (b[i] & 127) * mul; mul *= 128; if (!(b[i] & 128)) { ok = true; i++; break; } }
+      if (!ok || b.length - i < len) break;
+      this.handle(b[p] >> 4, b[p] & 15, b.subarray(i, i + len));
+      p = i + len;
+    }
+    this.buf = b.slice(p);
+  }
+  handle(type, flags, body) {
+    if (type === 2) { // CONNACK
+      if (body[1] !== 0) { try { this.ws.close(); } catch (e) {} return; }
+      this.ready = true; this.fails = 0;
+      this.subs.forEach(t => this.sendSub(t));
+      clearInterval(this.pingT);
+      this.pingT = setInterval(() => this.raw(new Uint8Array([0xC0, 0])), 25000);
+      this.onState();
+    } else if (type === 3) { // PUBLISH
+      const tl = (body[0] << 8) | body[1];
+      const topic = ntDec.decode(body.subarray(2, 2 + tl));
+      let p = 2 + tl; if ((flags >> 1) & 3) p += 2;
+      this.onMsg(topic, ntDec.decode(body.subarray(p)));
+    }
+  }
+  raw(bytes) { try { if (this.ws && this.ws.readyState === 1) { this.ws.send(bytes); return true; } } catch (e) {} return false; }
+  nextId() { this.pid = (this.pid % 65535) + 1; return new Uint8Array([this.pid >> 8, this.pid & 255]); }
+  sendSub(t) { this.raw(mqPacket(0x82, this.nextId(), mqStr(t), new Uint8Array([0]))); }
+  sub(t) { if (this.subs.has(t)) return; this.subs.add(t); if (this.ready) this.sendSub(t); }
+  unsub(t) { if (!this.subs.delete(t)) return; if (this.ready) this.raw(mqPacket(0xA2, this.nextId(), mqStr(t))); }
+  pub(t, s, keep) { return this.ready && this.raw(mqPacket(keep ? 0x31 : 0x30, mqStr(t), ntEnc.encode(s))); }
+  close() { this.closed = true; clearTimeout(this.rt); clearInterval(this.pingT); if (this.ws) { this.raw(new Uint8Array([0xE0, 0])); try { this.ws.close(); } catch (e) {} } }
+}
+
+// ---------- all brokers at once: send on every one, take the first copy that arrives ----------
+class RelayNet extends NtEmitter {
+  constructor() {
+    super();
+    this.handlers = new Map(); this.seen = new Map(); this.raw = new Set(); this.owners = new Map();
+    this.brokers = NT_BROKERS.map(u => new MqttWs(u, (t, m) => this.recv(t, m), () => this.emit('state')));
+  }
+  get up() { return this.brokers.some(b => b.ready); }
+  owner(topic) { return this.owners.get(topic); }
+  listen(topic, fn, raw, who) { this.handlers.set(topic, fn); this.owners.set(topic, who); if (raw) this.raw.add(topic); this.brokers.forEach(b => b.sub(topic)); }
+  unlisten(topic) { this.handlers.delete(topic); this.owners.delete(topic); this.raw.delete(topic); this.brokers.forEach(b => b.unsub(topic)); }
+  // keep: the broker holds the last message on this topic and hands it to anyone who subscribes later
+  publish(topic, obj, keep) {
+    obj.m = ntRid(10);
+    const s = JSON.stringify(obj);
+    let ok = false; this.brokers.forEach(b => { if (b.pub(topic, s, keep)) ok = true; });
+    return ok;
+  }
+  recv(topic, str) {
+    if (str.length > 200000) return;
+    let o; try { o = JSON.parse(str); } catch (e) { return; }
+    if (!o || typeof o.m !== 'string') return;
+    const h0 = this.handlers.get(topic);
+    if (this.raw.has(topic)) { if (h0) h0(o); return; } // handler copes with repeats itself
+    if (this.seen.has(o.m)) return;
+    this.seen.set(o.m, 1);
+    if (this.seen.size > 3000) { let n = 0; for (const k of this.seen.keys()) { this.seen.delete(k); if (++n > 1000) break; } }
+    const h = this.handlers.get(topic); if (h) h(o);
+  }
+}
+let ntNet = null;
+const ntInbox = id => NT_TOPIC + String(id).replace(/[^A-Za-z0-9_-]/g, '');
+
+// ---------- keys ----------
+const NT_EC = { name: 'ECDH', namedCurve: 'P-256' };
+async function ntNewKeys() {
+  const kp = await crypto.subtle.generateKey(NT_EC, true, ['deriveKey']);
+  return kp;
+}
+async function ntPub(kp) { return ntB64(await crypto.subtle.exportKey('raw', kp.publicKey)); }
+async function ntFingerprint(pubB64) {
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', ntUnB64(pubB64)));
+  return Array.from(h.subarray(0, 5), b => 'abcdefghijkmnpqrstuvwxyz23456789'[b & 31]).join('') + Array.from(h.subarray(5, 8), b => 'abcdefghijkmnpqrstuvwxyz23456789'[b >> 3]).join('');
+}
+async function ntShared(kp, pubB64) {
+  const pub = await crypto.subtle.importKey('raw', ntUnB64(pubB64), NT_EC, false, []);
+  return crypto.subtle.deriveKey({ name: 'ECDH', public: pub }, kp.privateKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+
+// ---------- one encrypted link between a player and the dealer ----------
+class RelayConn extends NtEmitter {
+  constructor(peer, remote, cid, side) {
+    super();
+    this.p = peer; this.peer = remote; this.cid = cid; this.side = side; // side: 'g' (player) or 'h' (dealer)
+    this.open = false; this.closed = false; this.key = null; this.out = 0; this.inSeq = 0; this.lastRx = Date.now(); this.q = Promise.resolve();
+  }
+  _start(key) {
+    this.key = key; this.open = true; this.lastRx = Date.now();
+    this.hb = setInterval(() => {
+      if (Date.now() - this.lastRx > 16000) { this._end(); return; }
+      this._send('~hb');
+    }, 4000);
+    this.emit('open');
+  }
+  _send(d) {
+    if (!this.key || this.closed) return;
+    const msg = JSON.stringify({ s: ++this.out, d });
+    const aad = ntEnc.encode(this.cid + '>' + this.side);
+    this.q = this.q.then(async () => {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const x = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: aad }, this.key, ntEnc.encode(msg));
+      ntNet.publish(ntInbox(this.peer), { k: 'd', c: this.cid, f: this.p.id, i: ntB64(iv), x: ntB64(x) });
+    }).catch(() => {});
+  }
+  send(d) { if (this.open) this._send(d); }
+  async _recv(o) {
+    if (!this.key || this.closed) return;
+    let txt;
+    try {
+      const aad = ntEnc.encode(this.cid + '>' + (this.side === 'g' ? 'h' : 'g'));
+      txt = ntDec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ntUnB64(o.i), additionalData: aad }, this.key, ntUnB64(o.x)));
+    } catch (e) { return; } // not from the other end of this link
+    let m; try { m = JSON.parse(txt); } catch (e) { return; }
+    if (!m || typeof m.s !== 'number' || m.s <= this.inSeq) return; // old or replayed
+    this.inSeq = m.s; this.lastRx = Date.now();
+    if (m.d === '~hb') return;
+    if (m.d === '~bye') { this._end(); return; }
+    if (this.open) this.emit('data', m.d);
+  }
+  close() { if (this.closed) return; if (this.open) this._send('~bye'); setTimeout(() => this._end(), 50); }
+  _end() {
+    if (this.closed) return;
+    this.closed = true; const was = this.open; this.open = false;
+    clearInterval(this.hb); clearInterval(this.synT);
+    this.p.conns.delete(this.cid);
+    if (was) this.emit('close');
+  }
+}
+
+// ---------- the part of the PeerJS API the game uses ----------
+class RelayPeer extends NtEmitter {
+  // opts.load / opts.save keep the dealer's key across reloads, so the invite link stays valid
+  constructor(id, opts) {
+    super();
+    opts = opts || {};
+    this.id = id || 'g' + ntRid(16);
+    this._named = !!id;
+    this.destroyed = false; this.disconnected = true; this.conns = new Map(); this.fingerprint = null; this.accepting = true;
+    if (!ntNet) ntNet = new RelayNet();
+    this.keys = (async () => {
+      let kp = null;
+      if (opts.load) { try { const raw = opts.load(); const j = JSON.parse(raw || 'null'); if (j) this.keyJSON = raw; if (j) kp = { privateKey: await crypto.subtle.importKey('jwk', j.priv, NT_EC, true, ['deriveKey']), publicKey: await crypto.subtle.importKey('jwk', j.pub, NT_EC, true, []) }; } catch (e) { kp = null; } }
+      if (!kp) {
+        kp = await ntNewKeys();
+        this.keyJSON = JSON.stringify({ priv: await crypto.subtle.exportKey('jwk', kp.privateKey), pub: await crypto.subtle.exportKey('jwk', kp.publicKey) });
+        if (opts.save) opts.save(this.keyJSON);
+      }
+      const pub = await ntPub(kp);
+      this.selfKey = await ntShared(kp, pub); // only phones holding the dealer's private key can make or read this
+      this.fingerprint = await ntFingerprint(pub);
+      return { kp, pub };
+    })();
+    ntNet.listen(ntInbox(this.id), o => this._msg(o), false, this);
+    this._onState = () => this._check();
+    ntNet.on('state', this._onState);
+    this.keys.then(() => this._check(), () => this.emit('error', { type: 'browser-incompatible' }));
+    this.failT = setTimeout(() => { if (this.disconnected && !this.destroyed) this.emit('error', { type: 'network' }); }, 15000);
+  }
+  get online() { return !!ntNet && ntNet.up; }
+  _check() {
+    if (this.destroyed || !this.fingerprint) return;
+    const up = ntNet.up;
+    if (up && this.disconnected) { this.disconnected = false; this.emit('open', this.id); }
+    else if (!up && !this.disconnected) { this.disconnected = true; this.emit('disconnected'); }
+  }
+  reconnect() {} // the broker links reconnect by themselves
+  // Dealer hand-over: which phone is dealing is a numbered "era", sealed with the dealer's key and
+  // kept on the brokers, so a phone that wakes up can tell another phone took over while it slept.
+  _eraTopic() { return ntInbox(this.id + '-era'); }
+  watchEra(fn) {
+    const aad = ntEnc.encode('era');
+    ntNet.listen(this._eraTopic(), async o => {
+      if (!o || typeof o.i !== 'string' || typeof o.x !== 'string') return;
+      try {
+        await this.keys;
+        const t = ntDec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ntUnB64(o.i), additionalData: aad }, this.selfKey, ntUnB64(o.x)));
+        const e = JSON.parse(t); if (e && typeof e.era === 'number') fn(e);
+      } catch (err) {}
+    }, true, this);
+  }
+  recheckEra() { const t = this._eraTopic(); ntNet.brokers.forEach(b => { b.unsub(t); b.sub(t); }); }
+  async announceEra(e) {
+    await this.keys;
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const x = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: ntEnc.encode('era') }, this.selfKey, ntEnc.encode(JSON.stringify(e)));
+    return ntNet.publish(this._eraTopic(), { i: ntB64(iv), x: ntB64(x) }, true);
+  }
+  destroy() {
+    if (this.destroyed) return;
+    this.destroyed = true; clearTimeout(this.failT);
+    this.conns.forEach(c => c.close());
+    const t = ntInbox(this.id), et = this._eraTopic();
+    setTimeout(() => { if (ntNet.owner(t) === this) ntNet.unlisten(t); if (ntNet.owner(et) === this) ntNet.unlisten(et); }, 200);
+  }
+  // player side: knock on the dealer's inbox until the dealer answers
+  connect(target, opts) {
+    opts = opts || {};
+    const cid = ntRid(12);
+    const conn = new RelayConn(this, target, cid, 'g');
+    this.conns.set(cid, conn);
+    (async () => {
+      const kp = await ntNewKeys(); const pub = await ntPub(kp);
+      conn._kp = kp; conn._want = opts.fingerprint || null;
+      const knock = () => { if (!conn.open && !conn.closed) ntNet.publish(ntInbox(target), { k: 'syn', c: cid, f: this.id, p: pub }); };
+      knock(); conn.synT = setInterval(knock, 2500);
+    })().catch(() => {});
+    return conn;
+  }
+  async _msg(o) {
+    if (this.destroyed || !o || typeof o.c !== 'string' || typeof o.f !== 'string') return;
+    if (o.k === 'syn' && typeof o.p === 'string') { // dealer side: a player knocks
+      if (!this.accepting) return;
+      let conn = this.conns.get(o.c);
+      const { kp, pub } = await this.keys;
+      if (conn) { if (conn.peer === o.f) ntNet.publish(ntInbox(o.f), { k: 'ack', c: o.c, f: this.id, p: pub }); return; }
+      if (this.conns.size > 40) return;
+      let key; try { key = await ntShared(kp, o.p); } catch (e) { return; }
+      if (this.conns.has(o.c)) return;
+      conn = new RelayConn(this, o.f, o.c, 'h');
+      this.conns.set(o.c, conn);
+      ntNet.publish(ntInbox(o.f), { k: 'ack', c: o.c, f: this.id, p: pub });
+      this.emit('connection', conn);
+      conn._start(key);
+    } else if (o.k === 'ack' && typeof o.p === 'string') { // player side: the dealer answers
+      const conn = this.conns.get(o.c);
+      if (!conn || conn.open || conn.closed || !conn._kp || o.f !== conn.peer) return;
+      if (conn._want && (await ntFingerprint(o.p)) !== conn._want) return; // not the dealer from the invite link
+      let key; try { key = await ntShared(conn._kp, o.p); } catch (e) { return; }
+      if (conn.open || conn.closed) return;
+      clearInterval(conn.synT);
+      conn._start(key);
+    } else if (o.k === 'd' && typeof o.i === 'string' && typeof o.x === 'string') {
+      const conn = this.conns.get(o.c);
+      if (conn && conn.peer === o.f) conn._recv(o);
+      else if (!conn && this._named && this.accepting) { // a player still talking on a link from before a reload: tell them to knock again
+        const n = Date.now(); this._rst = this._rst || new Map();
+        if ((this._rst.get(o.c) || 0) > n - 3000) return;
+        this._rst.set(o.c, n); if (this._rst.size > 200) this._rst.clear();
+        ntNet.publish(ntInbox(o.f), { k: 'rst', c: o.c, f: this.id });
+      }
+    } else if (o.k === 'rst') { // honoured only after a few quiet seconds, so a stranger can't cut a live link
+      const conn = this.conns.get(o.c);
+      if (conn && conn.open && conn.peer === o.f && Date.now() - conn.lastRx > 5000) { conn._rst = true; conn._end(); }
+    }
+  }
+}
+window.Peer = RelayPeer;
+
+</script>
 <script>
 // ===== Hold'em engine: pure functions on plain JSON state =====
 const RANKS = '23456789TJQKA', SUITS = 'shdc';
@@ -538,7 +863,11 @@ function buyText(t) { const m = t.settings.maxBuy || 0; return m ? (m === 1 ? '1
 const E = Engine;
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+const NS = (location.search.match(/[?&]p=(\w{1,8})/) || [])[1];
+const lk = k => NS ? NS + ':' + k : k;
+const LS = { get(k) { try { return localStorage.getItem(lk(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(lk(k), v); } catch (e) {} }, del(k) { try { localStorage.removeItem(lk(k)); } catch (e) {} } };
+const HASH_RE = /^#([A-Za-z]{4})(?:-([a-z2-9]{8}))?$/;
+const IN_APP = /MicroMessenger|WeChat|Instagram|FBAN|FBAV|Line\/|Weibo|QQ\/|Twitter|WhatsApp|Snapchat|TikTok|musical_ly|Bytedance/i.test(navigator.userAgent || '');
 const rid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 const rand = () => { try { return crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296; } catch (e) { return Math.random(); } };
 const clone = o => JSON.parse(JSON.stringify(o));
@@ -557,6 +886,10 @@ let myId = LS.get('nt-myid') || null; // my public seat id at the current table
 
 let code = null, table = null, myCards = null, offset = 0;
 let isHost = false, hs = null, secret = null, conns = {}, peer = null, hostConn = null;
+let hostFp = null, stuckSince = 0;
+// dealer hand-over: a backup phone keeps a copy of the table and takes over if the dealer's phone goes quiet
+let bk = null, bkT = 0, eraOK = false, eraT = 0, eraTries = 0, hostQuietSince = 0, lastHostTick = 0;
+let awakeSince = Date.now(), lastBeat = Date.now();
 let hostTimer = null, raiseOpen = false, pendingAct = null, lastTurnKey = '', connState = 'idle', retryT = 0, retries = 0;
 
 // ---------- small UI helpers ----------
@@ -572,13 +905,14 @@ function nameOf(id) { const s = (table && table.seats || []).find(x => x.id === 
 function setHTML(id, html) { const el = $(id); if (el._h !== html) { el._h = html; el.innerHTML = html; } }
 function lobbyMsg(t) { setHTML('lobbyMsg', t ? `<div class="err">${esc(t)}</div>` : ''); }
 const hostNow = () => Date.now() + offset;
-function inviteURL(c) { return location.origin + location.pathname + '#' + c; }
+function hashFor(c) { return '#' + c + (hostFp ? '-' + hostFp : ''); }
+function inviteURL(c) { return location.origin + location.pathname + hashFor(c); }
 
 $('fan').innerHTML = [[50, -18, -56], [12, -6, -20], [25, 6, 20], [38, 18, 56]].map(([c, a, dx]) => cardHTML(c).replace('class="card', `style="transform:translateX(calc(-50% + ${dx}px)) rotate(${a}deg)" class="card`)).join('');
 $('nick').value = LS.get('nighttable-name') || '';
-{ const m = location.hash.match(/^#([A-Za-z]{4})$/); if (m) { $('joinCode').value = m[1].toUpperCase(); setTimeout(() => $('nick').focus(), 50); } }
+{ const m = location.hash.match(HASH_RE); if (m) { $('joinCode').value = m[1].toUpperCase(); if (m[2]) LS.set('nt-fp-' + m[1].toUpperCase(), m[2]); setTimeout(() => $('nick').focus(), 50); } }
 
-if (typeof window.Peer !== 'function') lobbyMsg('The connection library did not load. Check your internet and reload the page.');
+if (typeof window.Peer !== 'function' || !(window.crypto && crypto.subtle)) lobbyMsg('This browser can’t run the game. Open the link in Safari or Chrome.');
 
 // ---------- lobby ----------
 $('joinForm').addEventListener('submit', e => {
@@ -596,14 +930,14 @@ $('newForm').addEventListener('submit', e => {
   const [sb, bb] = $('blinds').value.split('/').map(Number);
   const c = Array.from({ length: 4 }, () => CODE_CH[Math.floor(rand() * CODE_CH.length)]).join('');
   myId = 'u' + rid();
-  const S = { code: c, keys: { [me]: myId }, host: myId, status: 'open', created: Date.now(), rev: 1, settings: { sb, bb, start: Number($('stack').value), timer: Number($('timer').value), maxBuy: Number($('maxbuy').value) },
+  const S = { code: c, keys: { [me]: myId }, host: myId, status: 'open', created: Date.now(), rev: 1, era: 1, settings: { sb, bb, start: Number($('stack').value), timer: Number($('timer').value), maxBuy: Number($('maxbuy').value) },
     seats: [{ id: myId, name: nick, stack: Number($('stack').value), buyins: 1, away: false }], bank: {}, button: null, handNo: 0, hand: null, deadline: 0, auto: true, nextAt: 0, paused: false, msg: '' };
   startHosting(c, { S, secret: null }, true);
 });
 
 function showGame(c) {
   code = c;
-  try { history.replaceState(null, '', '#' + c); } catch (e) {}
+  try { history.replaceState(null, '', location.search + hashFor(c)); } catch (e) {}
   $('lobby').classList.add('hide'); $('game').classList.remove('hide');
   $('hcode').textContent = c; $('hcode').classList.remove('hide'); $('leaveBtn').classList.remove('hide');
   $('inviteLink').textContent = inviteURL(c); $('inviteBox').classList.remove('hide');
@@ -622,6 +956,8 @@ $('leaveBtn').addEventListener('click', () => {
 
 // ---------- hosting ----------
 function startHosting(c, saved, fresh) {
+  if (fresh) LS.del('nt-hostkey-' + c);
+  hostFp = null;
   isHost = true; hs = saved.S; secret = saved.secret; table = hs;
   myId = hs.keys[me]; hs.host = myId;
   hs.seats.forEach(s => { s.conn = s.id === myId; });
@@ -634,17 +970,31 @@ function startHosting(c, saved, fresh) {
 }
 function openPeer(id, fresh) {
   connState = 'connecting';
-  try { peer = new Peer(id, { debug: 0 }); } catch (e) { connState = 'failed'; render(); return; }
-  peer.on('open', () => { connState = 'open'; retries = 0; render(); });
+  const kc = code;
+  try { peer = new Peer(id, { load: () => LS.get('nt-hostkey-' + kc), save: v => LS.set('nt-hostkey-' + kc, v) }); } catch (e) { connState = 'failed'; render(); return; }
+  const me_peer = peer;
+  eraOK = false; peer.accepting = false; clearTimeout(eraT); eraTries = 0;
+  peer.watchEra(e => {
+    if (!isHost || peer !== me_peer || !hs || e.created !== hs.created) return;
+    if (e.era > (hs.era || 1)) demote();
+    else if (e.era < (hs.era || 1) && eraOK) peer.announceEra({ era: hs.era || 1, created: hs.created });
+  });
+  peer.on('open', () => {
+    connState = 'open'; retries = 0;
+    if (!eraOK) { clearTimeout(eraT); eraTries = 0; eraT = setTimeout(eraSettle, 1200); }
+    if (peer.fingerprint && hostFp !== peer.fingerprint) { hostFp = peer.fingerprint; $('inviteLink').textContent = inviteURL(code); try { history.replaceState(null, '', location.search + hashFor(code)); } catch (e) {} }
+    render();
+  });
   peer.on('connection', conn => {
     conn.on('open', () => {});
     conn.on('data', d => onGuestData(conn, d));
     conn.on('close', () => onGuestClose(conn));
     conn.on('error', () => onGuestClose(conn));
   });
-  peer.on('disconnected', () => { connState = 'reconnecting'; render(); setTimeout(() => { try { peer.reconnect(); } catch (e) {} }, 1500); });
+  peer.on('disconnected', () => { connState = 'reconnecting'; eraOK = false; peer.accepting = false; clearTimeout(eraT); render(); });
   peer.on('error', err => {
     const t = err && err.type;
+    if (t === 'browser-incompatible') { connState = 'failed'; render(); return; }
     if (t === 'unavailable-id') {
       if (fresh && hs.handNo === 0 && hs.seats.length === 1) {
         // code already taken by another table: pick a new one
@@ -659,6 +1009,54 @@ function openPeer(id, fresh) {
     }
     if (t === 'network' || t === 'server-error' || t === 'socket-error' || t === 'socket-closed') { connState = 'reconnecting'; render(); setTimeout(() => { try { if (peer.disconnected && !peer.destroyed) peer.reconnect(); } catch (e) {} }, 3000); }
   });
+}
+// Before dealing, check the brokers for a newer dealer (another phone may have taken over while this one slept).
+function eraSettle() {
+  eraT = 0;
+  if (!isHost || !peer || peer.destroyed) return;
+  if (!peer.online) { eraTries = 0; eraT = setTimeout(eraSettle, 1000); return; }
+  if (++eraTries < 2) { eraT = setTimeout(eraSettle, 1200); return; } // give the brokers time to hand over the saved era
+  eraOK = true; peer.accepting = true;
+  peer.announceEra({ era: hs.era || 1, created: hs.created });
+  render();
+}
+function recheckEra() {
+  if (!isHost || !peer) return;
+  eraOK = false; peer.accepting = false; clearTimeout(eraT); eraTries = 0;
+  peer.recheckEra();
+  eraT = setTimeout(eraSettle, 1200);
+}
+function demote() {
+  if (!isHost) return;
+  isHost = false; clearInterval(hostTimer); clearTimeout(eraT); clearTimeout(bkT); clearTimeout(saveT);
+  LS.del('nt-host-' + code); LS.del('nt-hostkey-' + code);
+  if (hostFp) LS.set('nt-fp-' + code, hostFp);
+  const old = peer; peer = null; try { old.destroy(); } catch (e) {}
+  conns = {}; hs = null; secret = null; table = null; myCards = null;
+  toast('Another phone dealt while you were away. You’re back in as a player.');
+  joinAsGuest(code);
+}
+function promote() {
+  const snap = bk; bk = null;
+  if (!snap || !code) return;
+  clearTimeout(retryT);
+  const oc = hostConn; hostConn = null; try { if (oc) oc.close(); } catch (e) {}
+  const old = peer; peer = null; try { if (old) old.destroy(); } catch (e) {}
+  LS.set('nt-hostkey-' + code, snap.key);
+  const S = snap.S; S.era = (S.era || 1) + 1;
+  const was = S.seats.find(s => s.id === S.host), mine = S.seats.find(s => s.id === S.keys[me]);
+  S.msg = (was ? was.name + '’s phone went quiet, so ' : '') + (mine ? mine.name + '’s phone is dealing now' : 'Another phone is dealing now');
+  if (was) was.conn = false;
+  if (S.hand && !S.hand.done && S.settings.timer > 0 && S.hand.toAct >= 0) S.deadline = Date.now() + S.settings.timer * 1000;
+  if (S.nextAt) S.nextAt = Math.max(S.nextAt, Date.now() + 4000);
+  LS.del('nt-joined');
+  startHosting(code, { S, secret: snap.secret }, false);
+}
+function sendBackup() {
+  if (!isHost || !hs || !hs.backup || !peer || !peer.keyJSON) return;
+  const c = conns[hs.backup];
+  if (!c || c.open === false) return;
+  try { c.send({ t: 'bk', key: peer.keyJSON, S: hs, secret }); } catch (e) {}
 }
 function onGuestData(conn, d) {
   if (!d || typeof d !== 'object' || !isHost) return;
@@ -763,15 +1161,25 @@ let saveT = 0;
 function commit() {
   if (!isHost || !hs) return;
   hs.rev = (hs.rev || 0) + 1;
+  // keep one other connected phone ready to take over dealing
+  const ok = id => id && id !== myId && conns[id] && conns[id].open !== false && hs.seats.some(s => s.id === id);
+  if (!ok(hs.backup)) { const s = hs.seats.find(x => ok(x.id)); hs.backup = s ? s.id : null; }
   table = hs;
   const mv = viewFor(myId); myCards = mv.mine;
   for (const id of Object.keys(conns)) sendTo(id);
   clearTimeout(saveT);
   saveT = setTimeout(() => LS.set('nt-host-' + code, JSON.stringify({ S: hs, secret })), 200);
+  clearTimeout(bkT); bkT = setTimeout(sendBackup, 250);
   render();
 }
 function hostTick() {
   if (!isHost || !hs || hs.status !== 'open') return;
+  { // the phone was asleep: give everyone back the time they lost
+    const n = Date.now();
+    if (lastHostTick && n - lastHostTick > 3500) { const gap = n - lastHostTick - 1000; if (hs.deadline) hs.deadline += gap; if (hs.nextAt) hs.nextAt += gap; }
+    lastHostTick = n;
+  }
+  if (!eraOK) return;
   const now = Date.now(), S = hs, h = S.hand;
   if (h && !h.done && S.deadline && now > S.deadline && h.toAct >= 0) {
     const p = h.players[h.toAct], L = E.legal(h, h.toAct);
@@ -790,14 +1198,17 @@ function hostTick() {
 // ---------- guest ----------
 function joinAsGuest(c) {
   LS.set('nt-joined', c);
+  hostFp = LS.get('nt-fp-' + c) || null;
+  stuckSince = Date.now();
   showGame(c);
   $('status').textContent = 'Connecting to the table…';
   connState = 'connecting';
-  try { peer = new Peer(undefined, { debug: 0 }); } catch (e) { connState = 'failed'; render(); return; }
+  try { peer = new Peer(undefined, {}); } catch (e) { connState = 'failed'; render(); return; }
   peer.on('open', () => connectHost());
-  peer.on('disconnected', () => { setTimeout(() => { try { peer.reconnect(); } catch (e) {} }, 1500); });
+  peer.on('disconnected', () => { if (connState !== 'open') { connState = 'reconnecting'; render(); } });
   peer.on('error', err => {
     const t = err && err.type;
+    if (t === 'browser-incompatible') { connState = 'failed'; render(); return; }
     if (t === 'peer-unavailable') { connState = table ? 'hostgone' : 'notfound'; render(); scheduleRetry(); }
     else if (t === 'network' || t === 'server-error' || t === 'socket-error' || t === 'socket-closed') { connState = 'reconnecting'; render(); scheduleRetry(); }
   });
@@ -809,20 +1220,26 @@ function scheduleRetry() {
 }
 function connectHost() {
   if (hostConn) { try { hostConn.close(); } catch (e) {} }
-  const conn = peer.connect(PEER_PREFIX + code, { reliable: true, serialization: 'json' });
+  const conn = peer.connect(PEER_PREFIX + code, { fingerprint: hostFp });
   hostConn = conn;
   let opened = false;
   const giveUp = setTimeout(() => { if (!opened && hostConn === conn) { connState = table ? 'hostgone' : 'slow'; render(); scheduleRetry(); } }, 12000);
-  conn.on('open', () => { opened = true; clearTimeout(giveUp); connState = 'open'; retries = 0; send({ t: 'hello', name: cleanName(LS.get('nighttable-name')) }); render(); });
+  conn.on('open', () => { opened = true; clearTimeout(giveUp); connState = 'open'; retries = 0; stuckSince = 0; hostQuietSince = 0; send({ t: 'hello', name: cleanName(LS.get('nighttable-name')) }); render(); });
   conn.on('data', d => {
+    if (d && d.t === 'bk') { if (d.S && typeof d.key === 'string' && d.S.keys && d.S.keys[me] && (!table || d.S.created === table.created)) bk = d; return; }
     if (!d || d.t !== 'state' || !d.table) return;
-    if (table && d.table.rev < table.rev && d.table.created === table.created) return;
+    if (table && d.table.created === table.created) {
+      const ea = d.table.era || 1, eb = table.era || 1;
+      if (ea < eb) { try { conn.close(); } catch (e) {} return; } // an out-of-date dealer phone answered; find the current one
+      if (ea === eb && d.table.rev < table.rev) return;
+    }
     offset = (d.now || Date.now()) - Date.now();
     if (typeof d.you === 'string') { myId = d.you; LS.set('nt-myid', myId); }
     table = d.table; myCards = d.mine;
+    if (table.backup !== myId) bk = null;
     render();
   });
-  conn.on('close', () => { if (hostConn !== conn) return; connState = 'hostgone'; render(); scheduleRetry(); });
+  conn.on('close', () => { if (hostConn !== conn) return; connState = 'hostgone'; hostQuietSince = conn._rst ? Date.now() : (conn.lastRx || Date.now()); if (!stuckSince) stuckSince = Date.now(); render(); scheduleRetry(); });
   conn.on('error', () => {});
 }
 function send(msg) {
@@ -844,19 +1261,21 @@ function sendAct(t, a) {
 }
 
 // ---------- rendering ----------
+function inAppTip() { return IN_APP ? ' If you opened this inside WeChat or another app, tap ••• and choose Open in browser.' : ''; }
 function connLine() {
   if (isHost) {
     if (connState === 'open') return '';
     if (connState === 'reclaiming') return 'Getting your table back online…';
-    if (connState === 'failed') return 'Could not open the table. Check your internet and reload.';
-    return 'Connecting to the internet…';
+    if (connState === 'failed') return 'This browser can’t run the game. Open the link in Safari or Chrome.';
+    return 'Connecting to the game server…' + inAppTip();
   }
   if (connState === 'open') return '';
-  if (connState === 'notfound') return 'No open table with code ' + code + ' yet. Retrying… Check the code, or ask the starter to open the page.';
-  if (connState === 'hostgone') return 'Lost touch with the dealer’s phone. Retrying… The game carries on when it’s back.';
-  if (connState === 'slow') return 'Still trying to reach the table. Some mobile networks block this; Wi-Fi usually works.';
-  if (connState === 'failed') return 'Could not connect. Check your internet and reload.';
-  return 'Connecting to the table…';
+  const online = peer && peer.online;
+  if (connState === 'failed') return 'This browser can’t run the game. Open the link in Safari or Chrome.';
+  if (!online && (connState === 'reconnecting' || connState === 'slow' || (stuckSince && Date.now() - stuckSince > 12000))) return 'Can’t reach the game server from here. Check your internet and keep this page open.' + inAppTip();
+  if (connState === 'notfound' || connState === 'slow') return 'Can’t find table ' + code + ' yet. Make sure the dealer’s page is open on their phone. Still trying…' + inAppTip();
+  if (connState === 'hostgone') return table && table.backup ? 'Lost touch with the dealer’s phone. If it stays quiet, another phone takes over dealing in a few seconds.' : 'Lost touch with the dealer’s phone. Retrying… The game carries on when it’s back.';
+  return 'Connecting to the table…' + (stuckSince && Date.now() - stuckSince > 12000 ? inAppTip() : '');
 }
 function render() {
   if (!code) return;
@@ -1060,6 +1479,14 @@ $('closeTbl').addEventListener('click', () => {
 setInterval(() => { if (code && table && !raiseOpen) render(); }, 1000);
 window.addEventListener('resize', () => render());
 // phones pause pages in the background; reconnect when it comes back
+// A one-second beat notices when this phone was asleep, and lets the backup phone take over a dealer that went quiet.
+setInterval(() => {
+  const n = Date.now(), gap = n - lastBeat; lastBeat = n;
+  if (gap > 3500) { awakeSince = n; if (isHost && gap > 5000) recheckEra(); }
+  if (!isHost && bk && table && code && table.backup === myId && bk.S.created === table.created && connState !== 'open'
+      && hostQuietSince && n - hostQuietSince > 15000 && awakeSince <= hostQuietSince && peer && peer.online && !document.hidden) promote();
+  if (connState !== 'open' && code) render();
+}, 1000);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden || !peer) return;
   if (peer.disconnected && !peer.destroyed) { try { peer.reconnect(); } catch (e) {} }
@@ -1067,9 +1494,10 @@ document.addEventListener('visibilitychange', () => {
 });
 // coming back to the same table after a reload
 {
-  const m = location.hash.match(/^#([A-Za-z]{4})$/);
+  const m = location.hash.match(HASH_RE);
   if (m && typeof window.Peer === 'function') {
     const c = m[1].toUpperCase();
+    if (m[2]) LS.set('nt-fp-' + c, m[2]);
     let o = null; try { o = JSON.parse(LS.get('nt-host-' + c) || 'null'); } catch (e) {}
     if (o && o.S && o.S.keys && o.S.keys[me] && o.S.host === o.S.keys[me] && o.S.status === 'open') startHosting(c, o);
     else if (LS.get('nt-joined') === c && LS.get('nighttable-name')) joinAsGuest(c);
