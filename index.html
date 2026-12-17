@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Night Table</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efe6da,#120d0f);--ink:light-dark(#1d1416,#f3ece4);--mute:light-dark(#6d5d5a,#b3a49f);--panel:light-dark(#fffaf3,#1d1618);--line:light-dark(#d9cbbb,#33282a);
+--felt:#5e1424;--felt2:#3f0b17;--rim:#24120e;--card:#fbf7ee;--red:#c8102e;--blk:#15151a;--jade:#17b394;--jade-ink:#062b24;--brass:#e2b65a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;font-weight:600;background:var(--panel);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--jade);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.pri{background:var(--jade);color:var(--jade-ink);border-color:transparent}
+.dan{background:#3a2226;color:#ffd9dd;border-color:transparent}
+input,select{min-height:44px;font-size:16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:0 12px;width:100%}
+label{font-size:13px;color:var(--mute);display:block;margin-bottom:4px;font-weight:500}
+h1,h2{font-family:"Big Shoulders Display",Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(40px,10vw,64px);font-weight:800}
+h2{font-size:28px;font-weight:800}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.hdr{display:flex;align-items:center;gap:10px;padding:10px 16px;max-width:760px;margin:0 auto}
+.brand{font-family:"Big Shoulders Display",sans-serif;font-weight:800;font-size:22px;letter-spacing:.02em;margin-right:auto;display:flex;align-items:center;gap:8px}
+.brand i{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--felt);box-shadow:0 0 0 3px var(--brass)}
+.code{font-family:"Big Shoulders Display",sans-serif;font-weight:800;font-size:20px;letter-spacing:.12em;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 10px}
+.hide{display:none!important}
+.note{font-size:14px;color:var(--mute)}
+.err{background:#3a2226;color:#ffd9dd;border-radius:12px;padding:12px 14px;font-size:15px;margin:12px 0}
+/* lobby */
+.hero{background:radial-gradient(120% 90% at 50% 20%,var(--felt) 0,var(--felt2) 70%);color:#f6efe6;padding:28px 16px 36px;overflow:hidden;position:relative}
+.hero .wrap{display:grid;gap:18px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center}
+.hero p{font-size:17px;max-width:34ch;color:#e9d9cf;margin:10px 0 0}
+.fan{position:relative;height:200px}
+.fan .card{position:absolute;left:50%;top:20px;width:92px;height:132px;font-size:34px;transform-origin:50% 120%}
+@media(max-width:560px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.fan{height:170px}}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:20px 0}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:12px;align-content:start}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 120px}
+.list{display:grid;gap:8px}
+.tbl{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.tbl b{font-family:"Big Shoulders Display",sans-serif;font-size:20px;letter-spacing:.1em}
+.tbl span{flex:1;font-size:14px;color:var(--mute)}
+/* cards */
+.card{background:var(--card);border-radius:8px;box-shadow:0 2px 0 rgba(0,0,0,.25),0 6px 14px rgba(0,0,0,.25);color:var(--blk);font-family:"DM Serif Display",serif;position:relative;display:inline-flex;flex-direction:column;justify-content:space-between;padding:4px 6px;line-height:1;flex:none}
+.card.r{color:var(--red)}
+.card .t{font-size:1em}.card .s{font-size:1.25em;align-self:flex-end}
+.card.back{background:repeating-linear-gradient(45deg,#7a1d31 0 4px,#5e1424 4px 8px);border:3px solid var(--card)}
+.card.slot{background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18)}
+.card.dim{filter:brightness(.55)}
+/* table */
+.stage{padding:4px 12px 0;max-width:760px;margin:0 auto}
+.felt{position:relative;width:100%;aspect-ratio:4/4.6;max-height:62vh;margin:0 auto;}
+@media(min-width:640px){.felt{aspect-ratio:16/10}}
+.oval{position:absolute;inset:7% 9%;border-radius:50%;background:radial-gradient(70% 70% at 50% 40%,var(--felt) 0,var(--felt2) 100%);box-shadow:0 0 0 10px var(--rim),0 0 0 12px #4b2a1d,0 18px 40px rgba(0,0,0,.45)}
+.center{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:8px;width:76%}
+.board{display:flex;gap:4px;justify-content:center}
+.board .card{width:clamp(36px,10.5vw,56px);height:clamp(52px,15vw,80px);font-size:clamp(15px,4.4vw,22px)}
+.pot{font-family:"Big Shoulders Display",sans-serif;font-weight:800;color:var(--brass);font-size:22px;letter-spacing:.03em}
+.street{font-size:13px;color:#e6d3c8;text-align:center;min-height:1.2em}
+.seat{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:2px;width:92px;text-align:center;z-index:2}
+.seat .pic{width:46px;height:46px;border-radius:50%;background:#2e1a1c;color:#f6efe6;display:grid;place-items:center;font-weight:700;font-size:16px;border:3px solid #6b4a3a;position:relative}
+.seat.turn .pic{border-color:var(--jade);box-shadow:0 0 0 4px rgba(23,179,148,.35)}
+.seat.win .pic{border-color:var(--brass);box-shadow:0 0 0 5px rgba(226,182,90,.4)}
+.seat.fold{opacity:.45}
+.seat .nm{font-size:12px;font-weight:600;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(20,10,12,.82);color:#f6efe6;border-radius:8px;padding:1px 6px}
+.seat .stk{font-size:12px;font-weight:700;color:var(--brass);background:rgba(20,10,12,.82);border-radius:8px;padding:0 6px}
+.seat .tag{font-size:11px;color:#f6efe6;background:#3b2a2c;border-radius:6px;padding:0 5px}
+.seat .mini{display:flex;gap:2px;position:absolute;top:-10px;left:50%;transform:translateX(-50%)}
+.seat .mini .card{width:22px;height:31px;font-size:11px;padding:2px 3px;border-radius:4px}
+.seat .mini .card.back{border-width:2px}
+.dealer{position:absolute;right:-6px;bottom:-4px;width:20px;height:20px;border-radius:50%;background:#fff;color:#111;font:800 11px/20px Inter,sans-serif;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.bet{position:absolute;transform:translate(-50%,-50%);font-size:12px;font-weight:700;color:#1b1206;background:var(--brass);border-radius:999px;padding:1px 8px;z-index:1;white-space:nowrap}
+.timer{height:4px;width:46px;background:rgba(255,255,255,.2);border-radius:4px;overflow:hidden}
+.timer i{display:block;height:100%;background:var(--jade)}
+.won{font-size:12px;font-weight:800;color:var(--brass)}
+/* my panel */
+.me{max-width:760px;margin:0 auto;padding:10px 16px 18px;display:grid;gap:12px}
+.mine{display:flex;align-items:center;gap:12px}
+.mine .cards{display:flex;gap:6px}
+.mine .card{width:64px;height:90px;font-size:26px}
+.mine .what{flex:1}
+.mine .what b{display:block;font-size:18px}
+.mine .what span{font-size:14px;color:var(--mute)}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.acts button{min-height:52px;font-size:16px}
+.raise{display:grid;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px}
+.presets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.presets button{min-height:40px;padding:0 4px;font-size:13px}
+input[type=range]{padding:0;accent-color:var(--jade);background:none;border:0}
+.amt{display:flex;align-items:center;gap:10px}
+.amt input{width:120px;flex:none;text-align:center;font-weight:700}
+.status{text-align:center;font-size:15px;min-height:1.5em}
+.status b{color:var(--jade)}
+.bar{display:flex;gap:8px;flex-wrap:wrap}
+.bar button{flex:1 1 auto;font-size:14px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px 14px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.log{font-size:14px;display:grid;gap:2px;padding-bottom:10px;max-height:260px;overflow:auto}
+.log div:nth-child(odd){color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:6px 4px;text-align:left;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:500}td.n,th.n{text-align:right}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#1d1416;color:#f6efe6;padding:10px 16px;border-radius:12px;font-size:14px;z-index:9;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:90vw}
+.sheet{display:grid;gap:12px;margin-top:8px}
+.invite{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:14px}
+.invite span{flex:1;overflow-wrap:anywhere}.invite b{font-weight:600}
+.conn{font-size:11px;color:#ffd9dd;background:#5a2a30;border-radius:6px;padding:0 5px}
+footer.credit{max-width:760px;margin:0 auto;padding:0 16px 24px;font-size:13px;color:var(--mute)}
+@media(prefers-reduced-motion:no-preference){.seat.turn .pic{animation:pulse 1.4s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(23,179,148,.15)}}}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="brand"><i></i>Night Table</div>
+  <span id="hcode" class="code hide"></span>
+  <button id="leaveBtn" class="hide" style="min-height:36px;padding:0 12px;font-size:14px">Lobby</button>
+</header>
+
+<main id="lobby">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Hold'em with your friends</h1>
+        <p>Start a table, send your friends the link, and play on your phones. No sign-up. Play chips only, nothing to buy or win.</p>
+      </div>
+      <div class="fan" id="fan" aria-hidden="true"></div>
+    </div>
+  </section>
+  <div class="wrap">
+    <div id="lobbyMsg"></div>
+    <div class="grid2">
+      <form class="box" id="joinForm">
+        <h2>Join a table</h2>
+        <div><label for="nick">Your name at the table</label><input id="nick" maxlength="16" autocomplete="nickname" placeholder="e.g. Long"></div>
+        <div><label for="joinCode">Table code</label><input id="joinCode" maxlength="4" autocapitalize="characters" placeholder="ABCD" style="text-transform:uppercase;letter-spacing:.2em;font-weight:700"></div>
+        <button class="pri" type="submit">Join</button>
+      </form>
+      <form class="box" id="newForm">
+        <h2>Start a table</h2>
+        <div class="row">
+          <div><label for="blinds">Blinds</label><select id="blinds"><option value="5/10">5 / 10</option><option value="10/20" selected>10 / 20</option><option value="25/50">25 / 50</option><option value="50/100">50 / 100</option></select></div>
+          <div><label for="stack">Starting chips</label><select id="stack"><option>1000</option><option selected>2000</option><option>5000</option><option>10000</option></select></div>
+        </div>
+        <div><label for="timer">Time to act</label><select id="timer"><option value="0">No limit</option><option value="30">30 seconds</option><option value="45" selected>45 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option></select></div>
+        <button class="pri" type="submit">Start table</button>
+        <p class="note" style="margin:0">Your phone deals the cards, so keep this page open and your screen on while you play.</p>
+      </form>
+    </div>
+    <details style="margin-bottom:28px"><summary>How it works</summary>
+      <div class="sheet note" style="font-size:15px;padding-bottom:12px">
+        <div>1. Start a table. You get a four-letter code and an invite link.</div>
+        <div>2. Send the link to friends. They open it, type a name and tap Join. Nobody needs an account.</div>
+        <div>3. Once two or more are seated, tap Deal.</div>
+        <div>Phones talk to each other directly, and the starter's phone deals. If that phone closes the page, the game pauses until it comes back. Some mobile networks block direct connections; if a friend can't connect, try Wi-Fi.</div>
+      </div>
+    </details>
+  </div>
+</main>
+
+<main id="game" class="hide">
+  <div class="stage"><div class="felt" id="felt"><div class="oval"></div>
+    <div class="center"><div class="street" id="street"></div><div class="board" id="board"></div><div class="pot" id="pot"></div></div>
+    <div id="seats"></div>
+  </div></div>
+  <div class="me">
+    <div class="invite hide" id="inviteBox"><span>Invite friends: <b id="inviteLink"></b></span><button type="button" id="copyLink" class="pri">Copy link</button></div>
+    <div class="status" id="status"></div>
+    <div class="mine" id="mine"></div>
+    <div id="actArea"></div>
+    <div class="raise hide" id="raiseBox">
+      <div class="amt"><input id="raiseNum" type="number" inputmode="numeric" aria-label="Raise to"><input id="raiseRange" type="range" aria-label="Raise amount"></div>
+      <div class="presets" id="presets"></div>
+      <div class="row"><button id="raiseCancel" type="button">Back</button><button id="raiseGo" class="pri" type="button"></button></div>
+    </div>
+    <div id="seatArea"></div>
+    <div class="bar" id="hostBar"></div>
+    <details id="histBox"><summary>Hand history</summary><div class="log" id="log"></div></details>
+    <details><summary>Chip counts</summary><div id="board2" style="padding-bottom:12px"></div></details>
+    <details id="setBox" class="hide"><summary>Table settings</summary><div class="sheet" style="padding-bottom:14px">
+      <div class="row">
+        <div><label for="sBlinds">Blinds (from next hand)</label><select id="sBlinds"><option value="5/10">5 / 10</option><option value="10/20">10 / 20</option><option value="25/50">25 / 50</option><option value="50/100">50 / 100</option><option value="100/200">100 / 200</option><option value="200/400">200 / 400</option></select></div>
+        <div><label for="sTimer">Time to act</label><select id="sTimer"><option value="0">No limit</option><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option></select></div>
+      </div>
+      <button id="sSave" type="button">Save settings</button>
+      <div id="kickList" class="list"></div>
+      <button id="closeTbl" class="dan" type="button">Close this table</button>
+    </div></details>
+    <p class="note" id="foot"></p>
+  </div>
+</main>
+<footer class="credit">Night Table · play chips only, no real money.</footer>
+<div id="toast" class="toast hide" role="status"></div>
+<script src="peerjs.min.js"></script>
+<script>
+// ===== Hold'em engine: pure functions on plain JSON state =====
+const RANKS = '23456789TJQKA', SUITS = 'shdc';
+const RANK_NAMES = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+const RANK_PLURAL = ['Twos','Threes','Fours','Fives','Sixes','Sevens','Eights','Nines','Tens','Jacks','Queens','Kings','Aces'];
+const CAT_NAMES = ['High card','Pair','Two pair','Three of a kind','Straight','Flush','Full house','Four of a kind','Straight flush'];
+const rk = c => c >> 2, st = c => c & 3;
+const cardStr = c => RANKS[rk(c)] + SUITS[st(c)];
+
+function eval5(cs) {
+  const r = cs.map(rk).sort((a, b) => b - a);
+  const flush = cs.every(c => st(c) === st(cs[0]));
+  const cnt = {};
+  r.forEach(x => cnt[x] = (cnt[x] || 0) + 1);
+  const groups = Object.keys(cnt).map(Number).sort((a, b) => cnt[b] - cnt[a] || b - a);
+  const uniq = [...new Set(r)];
+  let straightHigh = -1;
+  if (uniq.length === 5) {
+    if (uniq[0] - uniq[4] === 4) straightHigh = uniq[0];
+    else if (uniq[0] === 12 && uniq[1] === 3 && uniq[4] === 0) straightHigh = 3; // wheel
+  }
+  let cat, tb;
+  const c0 = cnt[groups[0]], c1 = groups[1] !== undefined ? cnt[groups[1]] : 0;
+  if (straightHigh >= 0 && flush) { cat = 8; tb = [straightHigh]; }
+  else if (c0 === 4) { cat = 7; tb = groups; }
+  else if (c0 === 3 && c1 === 2) { cat = 6; tb = groups; }
+  else if (flush) { cat = 5; tb = r; }
+  else if (straightHigh >= 0) { cat = 4; tb = [straightHigh]; }
+  else if (c0 === 3) { cat = 3; tb = groups; }
+  else if (c0 === 2 && c1 === 2) { cat = 2; tb = groups; }
+  else if (c0 === 2) { cat = 1; tb = groups; }
+  else { cat = 0; tb = r; }
+  let score = cat;
+  for (let i = 0; i < 5; i++) score = score * 13 + (tb[i] !== undefined ? tb[i] : 0);
+  return { score, cat, tb };
+}
+
+function bestHand(cards) {
+  let best = null;
+  const n = cards.length;
+  if (n < 5) return null;
+  for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) for (let c = b + 1; c < n; c++)
+    for (let d = c + 1; d < n; d++) for (let e = d + 1; e < n; e++) {
+      const h = eval5([cards[a], cards[b], cards[c], cards[d], cards[e]]);
+      if (!best || h.score > best.score) { best = h; best.cards = [cards[a], cards[b], cards[c], cards[d], cards[e]]; }
+    }
+  return best;
+}
+
+function handName(h) {
+  if (!h) return '';
+  const t = h.tb;
+  switch (h.cat) {
+    case 8: return t[0] === 12 ? 'Royal flush' : 'Straight flush, ' + RANK_NAMES[t[0]] + ' high';
+    case 7: return 'Four ' + RANK_PLURAL[t[0]];
+    case 6: return RANK_PLURAL[t[0]] + ' full of ' + RANK_PLURAL[t[1]];
+    case 5: return 'Flush, ' + RANK_NAMES[t[0]] + ' high';
+    case 4: return 'Straight, ' + RANK_NAMES[t[0]] + ' high';
+    case 3: return 'Three ' + RANK_PLURAL[t[0]];
+    case 2: return RANK_PLURAL[t[0]] + ' and ' + RANK_PLURAL[t[1]];
+    case 1: return 'Pair of ' + RANK_PLURAL[t[0]];
+    default: return RANK_NAMES[t[0]] + ' high';
+  }
+}
+
+// Best description for 2-6 cards (what the viewer holds so far)
+function describeCards(cards) {
+  if (cards.length >= 5) return handName(bestHand(cards));
+  const r = cards.map(rk).sort((a, b) => b - a);
+  const cnt = {};
+  r.forEach(x => cnt[x] = (cnt[x] || 0) + 1);
+  const g = Object.keys(cnt).map(Number).sort((a, b) => cnt[b] - cnt[a] || b - a);
+  if (cnt[g[0]] === 4) return 'Four ' + RANK_PLURAL[g[0]];
+  if (cnt[g[0]] === 3) return 'Three ' + RANK_PLURAL[g[0]];
+  if (cnt[g[0]] === 2 && g[1] !== undefined && cnt[g[1]] === 2) return RANK_PLURAL[g[0]] + ' and ' + RANK_PLURAL[g[1]];
+  if (cnt[g[0]] === 2) return 'Pair of ' + RANK_PLURAL[g[0]];
+  return RANK_NAMES[r[0]] + ' high';
+}
+
+function shuffledDeck(rand) {
+  const d = [];
+  for (let i = 0; i < 52; i++) d.push(i);
+  for (let i = 51; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
+  return d;
+}
+
+const clone = o => JSON.parse(JSON.stringify(o));
+
+// ---- table state helpers ----
+// state = { settings:{sb,bb,start,timer}, seats:[{id,name,stack,buyins,out}], button:<seat id or null>, handNo, hand:null|{...} }
+// secret = { deck:[...], holes:{id:[c,c]} }
+
+function eligible(state) { return state.seats.filter(s => s.stack > 0 && !s.out && !s.away); }
+
+function startHand(state0, rand) {
+  const state = clone(state0);
+  const el = eligible(state);
+  if (el.length < 2) return { error: 'Need at least 2 players with chips' };
+  const order = state.seats.map(s => s.id);
+  // next button: first eligible seat after previous button in seat order
+  let btnId;
+  if (!state.button || order.indexOf(state.button) < 0) btnId = el[0].id;
+  else {
+    const start = order.indexOf(state.button);
+    for (let k = 1; k <= order.length; k++) {
+      const s = state.seats[(start + k) % order.length];
+      if (el.indexOf(s) >= 0) { btnId = s.id; break; }
+    }
+  }
+  state.button = btnId;
+  // players in seat order starting after button, button last
+  const bi = el.findIndex(s => s.id === btnId);
+  const ring = el.slice(bi + 1).concat(el.slice(0, bi + 1));
+  const players = ring.map(s => ({ id: s.id, stack: s.stack, bet: 0, total: 0, folded: false, allIn: false, acted: false, locked: false }));
+  const n = players.length;
+  const btn = n - 1;
+  const sbI = n === 2 ? btn : 0;
+  const bbI = n === 2 ? 0 : 1;
+  const { sb, bb } = state.settings;
+  const deck = shuffledDeck(rand);
+  const holes = {};
+  // deal two cards each, one at a time starting left of button
+  for (let r = 0; r < 2; r++) for (let i = 0; i < n; i++) { (holes[players[i].id] = holes[players[i].id] || []).push(deck.pop()); }
+  state.handNo = (state.handNo || 0) + 1;
+  const hand = { n: state.handNo, players, btn, sbI, bbI, street: 0, board: [], curBet: 0, minRaise: bb, bb, toAct: -1, lastAgg: -1, done: false, result: null, log: [] };
+  post(hand, sbI, sb, 'small blind');
+  post(hand, bbI, bb, 'big blind');
+  hand.curBet = bb;
+  hand.minRaise = bb;
+  hand.toAct = nextToAct(hand, bbI);
+  state.hand = hand;
+  const secret = { n: state.handNo, deck, holes };
+  advanceIfNeeded(state, secret);
+  return { state, secret };
+}
+
+function post(hand, i, amt, label) {
+  const p = hand.players[i];
+  const a = Math.min(amt, p.stack);
+  p.stack -= a; p.bet += a; p.total += a;
+  if (p.stack === 0) p.allIn = true;
+  hand.log.push({ id: p.id, t: label, a });
+}
+
+function canAct(p) { return !p.folded && !p.allIn; }
+
+function nextToAct(hand, from) {
+  const n = hand.players.length;
+  for (let k = 1; k <= n; k++) {
+    const i = (from + k) % n;
+    const p = hand.players[i];
+    if (!canAct(p) || (p.acted && p.bet >= hand.curBet)) continue;
+    // lone player left who already matches the bet has nothing to decide
+    const others = hand.players.some((q, j) => j !== i && canAct(q));
+    if (!others && p.bet >= hand.curBet) continue;
+    return i;
+  }
+  return -1;
+}
+
+function legal(hand, i) {
+  const p = hand.players[i];
+  const toCall = Math.min(hand.curBet - p.bet, p.stack);
+  const maxTo = p.bet + p.stack;
+  const minTo = hand.curBet + hand.minRaise;
+  // can raise only if not locked and has more than a call, and someone else can still respond
+  const others = hand.players.filter((q, j) => j !== i && canAct(q)).length;
+  const canRaise = !p.locked && maxTo > hand.curBet && others > 0;
+  return { toCall, canCheck: toCall === 0, minTo: Math.min(minTo, maxTo), maxTo, canRaise, isBet: hand.curBet === 0 };
+}
+
+// action: {t:'fold'|'check'|'call'|'raise'|'allin', a: raise-to amount}
+function act(state0, secret, id, action) {
+  const state = clone(state0);
+  const hand = state.hand;
+  if (!hand || hand.done) return { error: 'No hand running' };
+  const i = hand.toAct;
+  if (i < 0 || hand.players[i].id !== id) return { error: 'Not your turn' };
+  const p = hand.players[i];
+  const L = legal(hand, i);
+  let t = action.t;
+  if (t === 'allin') {
+    if (p.bet + p.stack <= hand.curBet) t = 'call';
+    else if (!L.canRaise) t = 'call';
+    else { t = 'raise'; action = { t, a: p.bet + p.stack }; }
+  }
+  if (t === 'check' && !L.canCheck) return { error: 'Cannot check' };
+  if (t === 'fold') {
+    p.folded = true; p.acted = true;
+    hand.log.push({ id, t: 'fold' });
+  } else if (t === 'check') {
+    p.acted = true; hand.log.push({ id, t: 'check' });
+  } else if (t === 'call') {
+    if (L.toCall === 0) { p.acted = true; hand.log.push({ id, t: 'check' }); }
+    else {
+      p.stack -= L.toCall; p.bet += L.toCall; p.total += L.toCall; p.acted = true;
+      if (p.stack === 0) p.allIn = true;
+      hand.log.push({ id, t: p.allIn ? 'call all-in' : 'call', a: L.toCall });
+    }
+  } else if (t === 'raise') {
+    if (!L.canRaise) return { error: 'Cannot raise' };
+    let to = Math.floor(Number(action.a));
+    if (!isFinite(to)) return { error: 'Bad amount' };
+    to = Math.min(to, L.maxTo);
+    if (to < L.minTo) return { error: 'Raise too small' };
+    if (to <= hand.curBet) return { error: 'Raise too small' };
+    const add = to - p.bet;
+    const raiseBy = to - hand.curBet;
+    const wasBet = hand.curBet === 0;
+    p.stack -= add; p.bet = to; p.total += add; p.acted = true;
+    if (p.stack === 0) p.allIn = true;
+    const full = raiseBy >= hand.minRaise;
+    hand.players.forEach((q, j) => {
+      if (j === i || !canAct(q)) return;
+      if (full) { q.acted = false; q.locked = false; }
+      else if (q.acted) { q.acted = false; q.locked = true; } // short all-in: can call or fold only
+    });
+    if (full) { hand.minRaise = raiseBy; }
+    hand.curBet = to;
+    hand.lastAgg = i;
+    hand.log.push({ id, t: (wasBet ? 'bet' : 'raise to') + (p.allIn ? ' all-in' : ''), a: to });
+  } else return { error: 'Unknown action' };
+  hand.toAct = nextToAct(hand, i);
+  advanceIfNeeded(state, secret);
+  return { state };
+}
+
+function liveCount(hand) { return hand.players.filter(p => !p.folded).length; }
+
+function advanceIfNeeded(state, secret) {
+  const hand = state.hand;
+  while (!hand.done) {
+    if (liveCount(hand) === 1) { finish(state, secret); return; }
+    if (hand.toAct >= 0) return;
+    // betting round over
+    if (hand.street === 3) { finish(state, secret); return; }
+    nextStreet(hand, secret);
+    const actors = hand.players.filter(canAct).length;
+    if (actors < 2) { hand.toAct = -1; continue; } // run it out
+    hand.toAct = nextToAct(hand, hand.btn);
+  }
+}
+
+function nextStreet(hand, secret) {
+  hand.players.forEach(p => { p.bet = 0; p.acted = false; p.locked = false; });
+  hand.curBet = 0; hand.lastAgg = -1;
+  hand.minRaise = hand.bb;
+  secret.deck.pop(); // burn
+  if (hand.street === 0) { hand.board.push(secret.deck.pop(), secret.deck.pop(), secret.deck.pop()); }
+  else hand.board.push(secret.deck.pop());
+  hand.street++;
+}
+
+function finish(state, secret) {
+  const hand = state.hand;
+  const ps = hand.players;
+  hand.toAct = -1;
+  hand.done = true;
+  const live = ps.filter(p => !p.folded);
+  const result = { pots: [], wins: {}, shown: {}, desc: {}, returned: null };
+  // return uncalled excess
+  const totals = ps.map(p => p.total).sort((a, b) => b - a);
+  const top = ps.reduce((m, p) => p.total > m.total ? p : m, ps[0]);
+  if (totals[0] > totals[1]) {
+    const back = totals[0] - totals[1];
+    top.total -= back; top.stack += back;
+    result.returned = { id: top.id, a: back };
+  }
+  if (live.length === 1) {
+    const pot = ps.reduce((s, p) => s + p.total, 0);
+    live[0].stack += pot;
+    result.wins[live[0].id] = pot;
+    result.pots.push({ amt: pot, winners: [live[0].id] });
+  } else {
+    // ensure full board (deal remaining if run out ended early)
+    while (hand.board.length < 5) { secret.deck.pop(); if (hand.board.length === 0) hand.board.push(secret.deck.pop(), secret.deck.pop(), secret.deck.pop()); else hand.board.push(secret.deck.pop()); }
+    const scores = {};
+    live.forEach(p => {
+      const h = bestHand(secret.holes[p.id].concat(hand.board));
+      scores[p.id] = h.score; result.desc[p.id] = handName(h); result.shown[p.id] = secret.holes[p.id];
+    });
+    const levels = [...new Set(ps.filter(p => p.total > 0).map(p => p.total))].sort((a, b) => a - b);
+    let prev = 0;
+    levels.forEach(lv => {
+      let amt = 0;
+      ps.forEach(p => { amt += Math.max(0, Math.min(p.total, lv) - prev); });
+      const elig = live.filter(p => p.total >= lv);
+      prev = lv;
+      if (amt === 0) return;
+      if (elig.length === 0) return;
+      const best = Math.max(...elig.map(p => scores[p.id]));
+      const winners = elig.filter(p => scores[p.id] === best); // already in order left of button
+      const share = Math.floor(amt / winners.length);
+      let odd = amt - share * winners.length;
+      winners.forEach(w => { const g = share + (odd > 0 ? 1 : 0); if (odd > 0) odd--; w.stack += g; result.wins[w.id] = (result.wins[w.id] || 0) + g; });
+      // merge with previous pot if same eligibility
+      const last = result.pots[result.pots.length - 1];
+      const key = elig.map(p => p.id).join(',');
+      if (last && last.key === key) last.amt += amt;
+      else result.pots.push({ amt, winners: winners.map(w => w.id), key });
+    });
+    result.pots.forEach(p => delete p.key);
+  }
+  hand.street = 4;
+  hand.result = result;
+  // write stacks back to seats
+  ps.forEach(p => { const s = state.seats.find(x => x.id === p.id); if (s) s.stack = p.stack; });
+}
+
+function potTotal(hand) { return hand ? hand.players.reduce((s, p) => s + p.total, 0) : 0; }
+
+// Fold a player out of turn (left the table). If it's their turn, normal fold.
+function forceFold(state0, secret, id) {
+  const state = clone(state0);
+  const hand = state.hand;
+  if (!hand || hand.done) return { state };
+  const i = hand.players.findIndex(p => p.id === id);
+  if (i < 0 || hand.players[i].folded) return { state };
+  if (hand.toAct === i) return act(state0, secret, id, { t: 'fold' });
+  hand.players[i].folded = true;
+  hand.log.push({ id, t: 'fold' });
+  if (hand.toAct >= 0 && liveCount(hand) > 1) {
+    // recompute in case the folder was the only one left to respond
+    if (!canAct(hand.players[hand.toAct])) hand.toAct = nextToAct(hand, hand.toAct);
+  }
+  advanceIfNeeded(state, secret);
+  return { state };
+}
+
+const Engine = { RANKS, SUITS, rk, st, cardStr, eval5, bestHand, handName, describeCards, shuffledDeck, startHand, act, legal, forceFold, potTotal, eligible };
+
+
+</script>
+<script>
+{
+const E = Engine;
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+const rid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+const rand = () => { try { return crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296; } catch (e) { return Math.random(); } };
+const clone = o => JSON.parse(JSON.stringify(o));
+const fmt = n => Number(n || 0).toLocaleString('en-US');
+const cleanName = s => String(s || '').replace(/\s+/g, ' ').trim().slice(0, 16) || 'Player';
+const CODE_CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+const PEER_PREFIX = 'night-table-v1-';
+const SUIT_SYM = ['♠', '♥', '♦', '♣'];
+const RANK_TXT = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+const STREETS = ['Pre-flop', 'Flop', 'Turn', 'River', 'Showdown'];
+
+// who I am on this device (kept so a reload gets the same seat back)
+let me = LS.get('nt-token');
+if (!me) { me = 'p' + rid(); LS.set('nt-token', me); }
+let myId = LS.get('nt-myid') || null; // my public seat id at the current table
+
+let code = null, table = null, myCards = null, offset = 0;
+let isHost = false, hs = null, secret = null, conns = {}, peer = null, hostConn = null;
+let hostTimer = null, raiseOpen = false, pendingAct = null, lastTurnKey = '', connState = 'idle', retryT = 0, retries = 0;
+
+// ---------- small UI helpers ----------
+let toastT = 0;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.remove('hide'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hide'), 3200); }
+function cardHTML(c, cls = '') {
+  if (c == null) return `<span class="card back ${cls}"></span>`;
+  const r = E.rk(c), s = E.st(c), red = s === 1 || s === 2;
+  return `<span class="card ${red ? 'r' : ''} ${cls}" aria-label="${RANK_TXT[r]} ${['spades', 'hearts', 'diamonds', 'clubs'][s]}"><span class="t">${RANK_TXT[r]}</span><span class="s">${SUIT_SYM[s]}</span></span>`;
+}
+function initials(n) { const p = String(n || '?').trim().split(/\s+/); return esc(((p[0] || '?')[0] + (p[1] ? p[1][0] : '')).toUpperCase()); }
+function nameOf(id) { const s = (table && table.seats || []).find(x => x.id === id) || (table && table.bank && table.bank[id]); return s ? s.name : 'Someone'; }
+function setHTML(id, html) { const el = $(id); if (el._h !== html) { el._h = html; el.innerHTML = html; } }
+function lobbyMsg(t) { setHTML('lobbyMsg', t ? `<div class="err">${esc(t)}</div>` : ''); }
+const hostNow = () => Date.now() + offset;
+function inviteURL(c) { return location.origin + location.pathname + '#' + c; }
+
+$('fan').innerHTML = [[50, -18, -56], [12, -6, -20], [25, 6, 20], [38, 18, 56]].map(([c, a, dx]) => cardHTML(c).replace('class="card', `style="transform:translateX(calc(-50% + ${dx}px)) rotate(${a}deg)" class="card`)).join('');
+$('nick').value = LS.get('nighttable-name') || '';
+{ const m = location.hash.match(/^#([A-Za-z]{4})$/); if (m) { $('joinCode').value = m[1].toUpperCase(); setTimeout(() => $('nick').focus(), 50); } }
+
+if (typeof window.Peer !== 'function') lobbyMsg('The connection library did not load. Check your internet and reload the page.');
+
+// ---------- lobby ----------
+$('joinForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const c = String($('joinCode').value || '').toUpperCase().replace(/[^A-Z]/g, '');
+  if (c.length !== 4) return toast('Codes are four letters');
+  const nick = cleanName($('nick').value); LS.set('nighttable-name', nick); $('nick').value = nick;
+  const saved = LS.get('nt-host-' + c);
+  if (saved) { try { const o = JSON.parse(saved); if (o.S && o.S.keys && o.S.keys[me] && o.S.host === o.S.keys[me]) return startHosting(c, o); } catch (err) {} }
+  joinAsGuest(c);
+});
+$('newForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const nick = cleanName($('nick').value); LS.set('nighttable-name', nick); $('nick').value = nick;
+  const [sb, bb] = $('blinds').value.split('/').map(Number);
+  const c = Array.from({ length: 4 }, () => CODE_CH[Math.floor(rand() * CODE_CH.length)]).join('');
+  myId = 'u' + rid();
+  const S = { code: c, keys: { [me]: myId }, host: myId, status: 'open', created: Date.now(), rev: 1, settings: { sb, bb, start: Number($('stack').value), timer: Number($('timer').value) },
+    seats: [{ id: myId, name: nick, stack: Number($('stack').value), buyins: 1, away: false }], bank: {}, button: null, handNo: 0, hand: null, deadline: 0, auto: true, nextAt: 0, paused: false, msg: '' };
+  startHosting(c, { S, secret: null }, true);
+});
+
+function showGame(c) {
+  code = c;
+  try { history.replaceState(null, '', '#' + c); } catch (e) {}
+  $('lobby').classList.add('hide'); $('game').classList.remove('hide');
+  $('hcode').textContent = c; $('hcode').classList.remove('hide'); $('leaveBtn').classList.remove('hide');
+  $('inviteLink').textContent = inviteURL(c); $('inviteBox').classList.remove('hide');
+}
+$('copyLink').addEventListener('click', async () => {
+  const url = inviteURL(code);
+  try {
+    if (navigator.share && /iPhone|iPad|Android/i.test(navigator.userAgent)) { await navigator.share({ title: 'Night Table', text: 'Join my poker table, code ' + code, url }); return; }
+    await navigator.clipboard.writeText(url); toast('Link copied');
+  } catch (e) { toast('Copy this link: ' + url); }
+});
+$('leaveBtn').addEventListener('click', () => {
+  if (!isHost && hostConn) send({ t: 'cmd', c: 'leave' });
+  setTimeout(() => location.replace(location.pathname), 150);
+});
+
+// ---------- hosting ----------
+function startHosting(c, saved, fresh) {
+  isHost = true; hs = saved.S; secret = saved.secret; table = hs;
+  myId = hs.keys[me]; hs.host = myId;
+  hs.seats.forEach(s => { s.conn = s.id === myId; });
+  if (hs.hand && !hs.hand.done && (!secret || secret.n !== hs.hand.n)) voidHand(hs, 'The deck was lost, so this hand was called off and bets went back.');
+  showGame(c);
+  $('status').textContent = 'Opening the table…';
+  openPeer(PEER_PREFIX + c, fresh);
+  hostTimer = setInterval(hostTick, 1000);
+  commit();
+}
+function openPeer(id, fresh) {
+  connState = 'connecting';
+  try { peer = new Peer(id, { debug: 0 }); } catch (e) { connState = 'failed'; render(); return; }
+  peer.on('open', () => { connState = 'open'; retries = 0; render(); });
+  peer.on('connection', conn => {
+    conn.on('open', () => {});
+    conn.on('data', d => onGuestData(conn, d));
+    conn.on('close', () => onGuestClose(conn));
+    conn.on('error', () => onGuestClose(conn));
+  });
+  peer.on('disconnected', () => { connState = 'reconnecting'; render(); setTimeout(() => { try { peer.reconnect(); } catch (e) {} }, 1500); });
+  peer.on('error', err => {
+    const t = err && err.type;
+    if (t === 'unavailable-id') {
+      if (fresh && hs.handNo === 0 && hs.seats.length === 1) {
+        // code already taken by another table: pick a new one
+        try { peer.destroy(); } catch (e) {}
+        const c = Array.from({ length: 4 }, () => CODE_CH[Math.floor(rand() * CODE_CH.length)]).join('');
+        hs.code = c; showGame(c); openPeer(PEER_PREFIX + c, true); return;
+      }
+      // our old registration is still alive after a reload: retry
+      try { peer.destroy(); } catch (e) {}
+      connState = 'reclaiming'; render();
+      setTimeout(() => openPeer(id, false), 4000); return;
+    }
+    if (t === 'network' || t === 'server-error' || t === 'socket-error' || t === 'socket-closed') { connState = 'reconnecting'; render(); setTimeout(() => { try { if (peer.disconnected && !peer.destroyed) peer.reconnect(); } catch (e) {} }, 3000); }
+  });
+}
+function onGuestData(conn, d) {
+  if (!d || typeof d !== 'object' || !isHost) return;
+  const tok = typeof d.token === 'string' ? d.token.slice(0, 40) : null;
+  if (d.t === 'hello' && tok && tok !== me) {
+    const S = hs;
+    const pid = S.keys[tok] || (S.keys[tok] = 'u' + rid());
+    if (conns[pid] && conns[pid] !== conn) { try { conns[pid].close(); } catch (e) {} }
+    conns[pid] = conn; conn._tok = pid;
+    const tokId = pid;
+    let seat = S.seats.find(s => s.id === pid);
+    if (seat) { seat.conn = true; if (d.name) seat.name = cleanName(d.name); }
+    else if (S.seats.length >= 9) { S.msg = 'The table is full (9 seats)'; }
+    else {
+      const b = S.bank[pid];
+      seat = { id: pid, name: cleanName(d.name), stack: b ? b.stack : S.settings.start, buyins: b ? b.buyins : 1, away: false, conn: true };
+      delete S.bank[pid]; S.seats.push(seat); S.msg = seat.name + ' sat down';
+    }
+    commit(); return;
+  }
+  const id = conn._tok;
+  if (!id) return;
+  if (d.t === 'act') guestAct(id, d);
+  else if (d.t === 'cmd') guestCmd(id, d.c);
+}
+function onGuestClose(conn) {
+  const id = conn._tok;
+  if (!id || conns[id] !== conn || !hs) return;
+  delete conns[id];
+  const s = hs.seats.find(x => x.id === id);
+  if (s) { s.conn = false; commit(); }
+}
+function guestAct(id, d) {
+  const S = hs, h = S.hand;
+  if (!h || h.done || d.n !== h.n) return;
+  const a = d.act || {};
+  const r = E.act(S, secret, id, { t: String(a.t), a: Math.floor(Number(a.a) || 0) });
+  if (r.error) { sendTo(id); return; }
+  hs = r.state;
+  const seat = hs.seats.find(x => x.id === id); if (seat) seat.away = false;
+  afterChange(); commit();
+}
+function guestCmd(id, c) {
+  const S = hs, seat = S.seats.find(x => x.id === id);
+  if (c === 'sit' && !seat) {
+    if (S.seats.length >= 9) return;
+    const b = S.bank[id];
+    S.seats.push({ id, name: (b && b.name) || 'Player', stack: b ? b.stack : S.settings.start, buyins: b ? b.buyins : 1, away: false, conn: !!conns[id] || id === myId });
+    delete S.bank[id];
+  }
+  if (!seat && c !== 'sit') return;
+  if (c === 'leave') { if (inLiveHand(S, id)) hs = E.forceFold(S, secret, id).state; markOut(hs, id); afterChange(); }
+  else if (c === 'away') seat.away = true;
+  else if (c === 'back') seat.away = false;
+  else if (c === 'rebuy' && seat.stack === 0 && !inAnyHand(S, id)) { seat.stack = S.settings.start; seat.buyins = (seat.buyins || 1) + 1; seat.away = false; S.msg = seat.name + ' bought back in'; }
+  commit();
+}
+function voidHand(S, msg) {
+  if (!S.hand) return;
+  if (!S.hand.done) S.hand.players.forEach(p => { const s = S.seats.find(x => x.id === p.id); if (s) s.stack = p.stack + p.total; else if (S.bank[p.id]) S.bank[p.id].stack = p.stack + p.total; });
+  S.hand = null; S.deadline = 0; S.msg = msg || '';
+}
+function inLiveHand(S, id) { const h = S.hand; return !!(h && !h.done && h.players.some(p => p.id === id && !p.folded)); }
+function inAnyHand(S, id) { const h = S.hand; return !!(h && !h.done && h.players.some(p => p.id === id)); }
+function markOut(S, id) {
+  const seat = S.seats.find(s => s.id === id);
+  if (!seat) return;
+  if (inAnyHand(S, id)) { seat.out = true; return; }
+  S.bank[id] = { name: seat.name, stack: seat.stack, buyins: seat.buyins };
+  S.seats = S.seats.filter(s => s.id !== id);
+  S.msg = seat.name + ' left the table';
+}
+function afterChange() {
+  const S = hs, h = S.hand;
+  if (h && !h.done) {
+    const key = h.n + ':' + h.street + ':' + h.toAct + ':' + h.log.length;
+    if (S.turnKey !== key) { S.turnKey = key; S.deadline = S.settings.timer > 0 && h.toAct >= 0 ? Date.now() + S.settings.timer * 1000 : 0; }
+  }
+  if (h && h.done && !S.doneAt) {
+    S.doneAt = Date.now(); S.deadline = 0; S.nextAt = Date.now() + 7000;
+    S.seats.filter(s => s.out).forEach(s => markOut(S, s.id));
+    S.seats.forEach(s => { s.out = false; });
+  }
+}
+function deal() {
+  if (!isHost || (hs.hand && !hs.hand.done)) return;
+  hs.seats.filter(s => s.out).forEach(s => markOut(hs, s.id));
+  const r = E.startHand(hs, rand);
+  if (r.error) { toast(r.error); return; }
+  secret = r.secret; hs = r.state;
+  hs.doneAt = 0; hs.msg = ''; hs.turnKey = '';
+  afterChange(); commit();
+}
+// public view of the table; hole cards go only to their owner
+function viewFor(id) {
+  const v = clone(hs);
+  delete v.turnKey; delete v.keys;
+  return { t: 'state', you: id, table: v, mine: secret && hs.hand && secret.n === hs.hand.n && secret.holes[id] ? { n: hs.hand.n, c: secret.holes[id] } : null, now: Date.now() };
+}
+function sendTo(id) { const c = conns[id]; if (c && c.open !== false) { try { c.send(viewFor(id)); } catch (e) {} } }
+let saveT = 0;
+function commit() {
+  if (!isHost || !hs) return;
+  hs.rev = (hs.rev || 0) + 1;
+  table = hs;
+  const mv = viewFor(myId); myCards = mv.mine;
+  for (const id of Object.keys(conns)) sendTo(id);
+  clearTimeout(saveT);
+  saveT = setTimeout(() => LS.set('nt-host-' + code, JSON.stringify({ S: hs, secret })), 200);
+  render();
+}
+function hostTick() {
+  if (!isHost || !hs || hs.status !== 'open') return;
+  const now = Date.now(), S = hs, h = S.hand;
+  if (h && !h.done && S.deadline && now > S.deadline && h.toAct >= 0) {
+    const p = h.players[h.toAct], L = E.legal(h, h.toAct);
+    const r = E.act(S, secret, p.id, { t: L.canCheck ? 'check' : 'fold' });
+    if (!r.error) {
+      hs = r.state;
+      const seat = hs.seats.find(s => s.id === p.id);
+      if (seat && !L.canCheck) { seat.away = true; hs.msg = seat.name + ' ran out of time and is sitting out'; }
+      afterChange(); commit();
+    }
+    return;
+  }
+  if ((!h || h.done) && S.auto && !S.paused && now >= (S.nextAt || 0) && E.eligible(S).length >= 2 && (S.handNo || 0) > 0) deal();
+}
+
+// ---------- guest ----------
+function joinAsGuest(c) {
+  LS.set('nt-joined', c);
+  showGame(c);
+  $('status').textContent = 'Connecting to the table…';
+  connState = 'connecting';
+  try { peer = new Peer(undefined, { debug: 0 }); } catch (e) { connState = 'failed'; render(); return; }
+  peer.on('open', () => connectHost());
+  peer.on('disconnected', () => { setTimeout(() => { try { peer.reconnect(); } catch (e) {} }, 1500); });
+  peer.on('error', err => {
+    const t = err && err.type;
+    if (t === 'peer-unavailable') { connState = table ? 'hostgone' : 'notfound'; render(); scheduleRetry(); }
+    else if (t === 'network' || t === 'server-error' || t === 'socket-error' || t === 'socket-closed') { connState = 'reconnecting'; render(); scheduleRetry(); }
+  });
+}
+function scheduleRetry() {
+  clearTimeout(retryT);
+  retries++;
+  retryT = setTimeout(() => { if (peer && !peer.destroyed) { if (peer.disconnected) { try { peer.reconnect(); } catch (e) {} } else connectHost(); } }, Math.min(15000, 2000 + retries * 1500));
+}
+function connectHost() {
+  if (hostConn) { try { hostConn.close(); } catch (e) {} }
+  const conn = peer.connect(PEER_PREFIX + code, { reliable: true, serialization: 'json' });
+  hostConn = conn;
+  let opened = false;
+  const giveUp = setTimeout(() => { if (!opened && hostConn === conn) { connState = table ? 'hostgone' : 'slow'; render(); scheduleRetry(); } }, 12000);
+  conn.on('open', () => { opened = true; clearTimeout(giveUp); connState = 'open'; retries = 0; send({ t: 'hello', name: cleanName(LS.get('nighttable-name')) }); render(); });
+  conn.on('data', d => {
+    if (!d || d.t !== 'state' || !d.table) return;
+    if (table && d.table.rev < table.rev && d.table.created === table.created) return;
+    offset = (d.now || Date.now()) - Date.now();
+    if (typeof d.you === 'string') { myId = d.you; LS.set('nt-myid', myId); }
+    table = d.table; myCards = d.mine;
+    render();
+  });
+  conn.on('close', () => { if (hostConn !== conn) return; connState = 'hostgone'; render(); scheduleRetry(); });
+  conn.on('error', () => {});
+}
+function send(msg) {
+  msg.token = me;
+  if (isHost) { // the host's own buttons go straight to the table
+    if (msg.t === 'act') guestAct(myId, msg); else if (msg.t === 'cmd') guestCmd(myId, msg.c);
+    return;
+  }
+  if (!hostConn || !hostConn.open) { toast('Not connected to the table yet'); return; }
+  try { hostConn.send(msg); } catch (e) { toast('Could not reach the table'); }
+}
+function sendAct(t, a) {
+  if (!table || !table.hand) return;
+  raiseOpen = false;
+  pendingAct = rid();
+  send({ t: 'act', n: table.hand.n, act: { t, a: a || 0 } });
+  render();
+  setTimeout(() => { pendingAct = null; render(); }, 4000);
+}
+
+// ---------- rendering ----------
+function connLine() {
+  if (isHost) {
+    if (connState === 'open') return '';
+    if (connState === 'reclaiming') return 'Getting your table back online…';
+    if (connState === 'failed') return 'Could not open the table. Check your internet and reload.';
+    return 'Connecting to the internet…';
+  }
+  if (connState === 'open') return '';
+  if (connState === 'notfound') return 'No open table with code ' + code + ' yet. Retrying… Check the code, or ask the starter to open the page.';
+  if (connState === 'hostgone') return 'Lost touch with the dealer’s phone. Retrying… The game carries on when it’s back.';
+  if (connState === 'slow') return 'Still trying to reach the table. Some mobile networks block this; Wi-Fi usually works.';
+  if (connState === 'failed') return 'Could not connect. Check your internet and reload.';
+  return 'Connecting to the table…';
+}
+function render() {
+  if (!code) return;
+  const t = table;
+  const cl = connLine();
+  if (!t) { setHTML('status', esc(cl || 'Connecting…')); return; }
+  if (t.status === 'closed') {
+    setHTML('seats', ''); setHTML('board', ''); $('pot').textContent = ''; $('street').textContent = '';
+    setHTML('status', 'This table is closed.'); setHTML('mine', ''); setHTML('actArea', ''); setHTML('seatArea', ''); setHTML('hostBar', '');
+    return;
+  }
+  const h = t.hand, seats = t.seats || [];
+  const myIdx = seats.findIndex(s => s.id === myId);
+  const order = myIdx >= 0 ? seats.slice(myIdx).concat(seats.slice(0, myIdx)) : seats;
+  const N = Math.max(order.length, 2);
+  const hp = id => h ? h.players.find(p => p.id === id) : null;
+  const toActId = h && !h.done && h.toAct >= 0 ? h.players[h.toAct].id : null;
+  const btnId = h ? h.players[h.btn].id : t.button;
+  const res = h && h.done ? h.result : null;
+  const now = isHost ? Date.now() : hostNow();
+  const tall = $('felt').clientHeight > $('felt').clientWidth;
+  let html = '';
+  order.forEach((s, k) => {
+    const ang = Math.PI / 2 + k * 2 * Math.PI / N;
+    const rx = tall ? 41 : 44, ry = tall ? 44 : 41;
+    const x = 50 + rx * Math.cos(ang), y = 50 + ry * Math.sin(ang);
+    const p = hp(s.id), won = res && res.wins[s.id];
+    const cls = ['seat', toActId === s.id ? 'turn' : '', p && p.folded ? 'fold' : '', won ? 'win' : ''].join(' ');
+    let mini = '';
+    if (p && !p.folded) {
+      const shown = res && res.shown[s.id];
+      if (shown) mini = shown.map(c => cardHTML(c)).join('');
+      else if (s.id !== myId) mini = cardHTML(null) + cardHTML(null);
+    }
+    const stack = p && !h.done ? p.stack : s.stack;
+    let tag = '';
+    if (p && p.allIn && !h.done) tag = '<span class="tag">All-in</span>';
+    else if (s.away) tag = '<span class="tag">Sitting out</span>';
+    else if (s.out) tag = '<span class="tag">Leaving</span>';
+    else if (!p && h && !h.done) tag = '<span class="tag">Next hand</span>';
+    if (s.conn === false) tag += '<span class="conn">Offline</span>';
+    let timer = '';
+    if (toActId === s.id && t.deadline && t.settings.timer) {
+      const left = Math.max(0, Math.min(1, (t.deadline - now) / (t.settings.timer * 1000)));
+      timer = `<span class="timer"><i style="width:${(left * 100).toFixed(0)}%"></i></span>`;
+    }
+    html += `<div class="${cls}" style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%"><div class="pic">${initials(s.name)}<span class="mini">${mini}</span>${btnId === s.id ? '<span class="dealer">D</span>' : ''}</div><span class="nm">${esc(s.name)}${s.id === myId ? ' (you)' : ''}</span><span class="stk">${fmt(stack)}</span>${won ? `<span class="won">+${fmt(won)}</span>` : ''}${res && res.desc[s.id] ? `<span class="tag">${esc(res.desc[s.id])}</span>` : ''}${tag}${timer}</div>`;
+    if (p && p.bet > 0 && !h.done) {
+      const bx = 50 + (rx - 17) * Math.cos(ang), by = 50 + (ry - 15) * Math.sin(ang);
+      html += `<div class="bet" style="left:${bx.toFixed(2)}%;top:${by.toFixed(2)}%">${fmt(p.bet)}</div>`;
+    }
+  });
+  setHTML('seats', html);
+  const board = h ? h.board : [];
+  let bh = '';
+  for (let i = 0; i < 5; i++) bh += board[i] != null ? cardHTML(board[i]) : '<span class="card slot"></span>';
+  setHTML('board', bh);
+  const pot = h ? E.potTotal(h) : 0;
+  $('pot').textContent = h && pot > 0 ? 'Pot ' + fmt(pot) : '';
+  $('street').textContent = h ? (h.done ? 'Hand ' + h.n + ' over' : 'Hand ' + h.n + ' · ' + STREETS[h.street]) : (seats.length < 2 ? 'Waiting for players' : 'Ready to deal');
+
+  let st = '';
+  if (cl) st = `<span class="note">${esc(cl)}</span>`;
+  else if (h && h.done && res) st = Object.entries(res.wins).map(([id, a]) => `${esc(nameOf(id))} wins ${fmt(a)}${res.desc[id] ? ' with ' + esc(res.desc[id]) : ''}`).join(' · ');
+  else if (toActId) st = toActId === myId ? '<b>Your turn</b>' : 'Waiting for ' + esc(nameOf(toActId));
+  else if (t.msg) st = esc(t.msg);
+  else if (!h) st = seats.length < 2 ? 'Send friends the invite link to fill the table' : (t.host === myId ? 'Tap Deal to start' : 'Waiting for ' + esc(nameOf(t.host)) + ' to deal');
+  if (!cl && h && h.done && t.auto && !t.paused && t.nextAt > now) st += ` <span class="note">· next hand in ${Math.ceil((t.nextAt - now) / 1000)}s</span>`;
+  setHTML('status', st);
+
+  const mp = hp(myId);
+  let mine = '';
+  if (mp && h) {
+    const mc = myCards && myCards.n === h.n ? myCards.c : null;
+    if (mc) {
+      const desc = E.describeCards(mc.concat(h.board));
+      mine = `<div class="cards">${mc.map(c => cardHTML(c, mp.folded ? 'dim' : '')).join('')}</div><div class="what"><b>${esc(desc)}</b><span>${mp.folded ? 'You folded' : 'Stack ' + fmt(mp.stack) + (mp.bet ? ' · in this round ' + fmt(mp.bet) : '')}</span></div>`;
+    } else mine = `<div class="cards">${cardHTML(null)}${cardHTML(null)}</div><div class="what"><b>Dealing your cards…</b></div>`;
+  }
+  setHTML('mine', mine);
+
+  const myTurn = toActId === myId && h && !h.done && !cl;
+  const turnKey = h ? h.n + ':' + h.street + ':' + h.toAct + ':' + h.log.length : '';
+  if (turnKey !== lastTurnKey) { lastTurnKey = turnKey; pendingAct = null; if (!myTurn) raiseOpen = false; }
+  let ah = '';
+  if (myTurn && !pendingAct) {
+    const L = E.legal(h, h.toAct);
+    ah = `<div class="acts${raiseOpen ? ' hide' : ''}"><button class="dan" data-a="fold">Fold</button>${L.canCheck ? '<button data-a="check">Check</button>' : `<button data-a="call">Call ${fmt(L.toCall)}${L.toCall >= mp.stack ? ' (all-in)' : ''}</button>`}${L.canRaise ? `<button class="pri" data-a="raise">${L.isBet ? 'Bet' : 'Raise'}</button>` : '<button disabled>Raise</button>'}</div>`;
+    if (raiseOpen) setupRaise(h, L);
+  } else if (myTurn && pendingAct) ah = '<p class="note" style="text-align:center;margin:0">Sending…</p>';
+  setHTML('actArea', ah);
+  $('raiseBox').classList.toggle('hide', !(myTurn && raiseOpen && !pendingAct));
+
+  const mySeat = seats.find(s => s.id === myId);
+  let sa = '';
+  if (!mySeat) sa = cl ? '' : `<div class="bar"><button class="pri" data-s="sit">Take a seat</button></div>`;
+  else {
+    const btns = [];
+    if (mySeat.stack === 0 && !inAnyHand(t, myId)) btns.push(`<button class="pri" data-s="rebuy">Buy back in for ${fmt(t.settings.start)}</button>`);
+    if (mySeat.away) btns.push('<button class="pri" data-s="back">I\'m back</button>');
+    else btns.push('<button data-s="away">Sit out</button>');
+    btns.push('<button data-s="leave">Leave seat</button>');
+    sa = `<div class="bar">${btns.join('')}</div>`;
+  }
+  setHTML('seatArea', sa);
+
+  let hb = '';
+  if (isHost) {
+    const can = (!h || h.done) && E.eligible(t).length >= 2;
+    hb += `<button class="pri" data-h="deal" ${can ? '' : 'disabled'}>Deal${h && h.done ? ' now' : ''}</button>`;
+    hb += `<button data-h="auto">${t.auto && !t.paused ? 'Pause after this hand' : 'Deal hands automatically'}</button>`;
+    if (toActId && toActId !== myId) { const s = seats.find(x => x.id === toActId); if (s && s.conn === false) hb += `<button data-h="foldfor">Fold for ${esc(s.name)} (offline)</button>`; }
+  }
+  setHTML('hostBar', hb);
+  $('setBox').classList.toggle('hide', !isHost);
+  if (isHost) {
+    const sbv = t.settings.sb + '/' + t.settings.bb;
+    if (document.activeElement !== $('sBlinds')) { if (![...$('sBlinds').options].some(o => o.value === sbv)) $('sBlinds').add(new Option(sbv.replace('/', ' / '), sbv)); $('sBlinds').value = sbv; }
+    if (document.activeElement !== $('sTimer')) $('sTimer').value = String(t.settings.timer);
+    setHTML('kickList', seats.filter(s => s.id !== myId).map(s => `<div class="tbl"><span style="color:inherit">${esc(s.name)}</span><button type="button" data-kick="${esc(s.id)}">Remove</button></div>`).join(''));
+  }
+  if (h) {
+    const lines = h.log.map(l => `${esc(nameOf(l.id))} ${esc(l.t)}${l.a ? ' ' + fmt(l.a) : ''}`);
+    if (h.board.length) lines.push('Board: ' + h.board.map(c => esc(E.cardStr(c))).join(' '));
+    if (res) {
+      if (res.returned) lines.push(`${esc(nameOf(res.returned.id))} gets ${fmt(res.returned.a)} back (not called)`);
+      Object.entries(res.shown).forEach(([id, cs]) => lines.push(`${esc(nameOf(id))} shows ${cs.map(c => esc(E.cardStr(c))).join(' ')}`));
+      res.pots.forEach((p, i) => lines.push(`${res.pots.length > 1 ? (i ? 'Side pot ' + i : 'Main pot') : 'Pot'} ${fmt(p.amt)} to ${p.winners.map(w => esc(nameOf(w))).join(' and ')}`));
+    }
+    setHTML('log', lines.map(l => `<div>${l}</div>`).join(''));
+  } else setHTML('log', '<div>No hands yet.</div>');
+  const all = seats.map(s => ({ name: s.name, stack: (hp(s.id) && !h.done) ? hp(s.id).stack + hp(s.id).total : s.stack, buyins: s.buyins || 1 }))
+    .concat(Object.values(t.bank || {}).map(b => ({ name: b.name + ' (left)', stack: b.stack, buyins: b.buyins || 1 })));
+  all.sort((a, b) => (b.stack - b.buyins * t.settings.start) - (a.stack - a.buyins * t.settings.start));
+  setHTML('board2', `<table><thead><tr><th>Player</th><th class="n">Chips</th><th class="n">Buy-ins</th><th class="n">Up / down</th></tr></thead><tbody>${all.map(a => { const net = a.stack - a.buyins * t.settings.start; return `<tr><td>${esc(a.name)}</td><td class="n">${fmt(a.stack)}</td><td class="n">${a.buyins}</td><td class="n">${net > 0 ? '+' : ''}${fmt(net)}</td></tr>`; }).join('')}</tbody></table>`);
+  $('foot').textContent = `Table ${t.code} · blinds ${fmt(t.settings.sb)}/${fmt(t.settings.bb)} · ${t.settings.timer ? t.settings.timer + 's to act' : 'no time limit'} · dealt from ${nameOf(t.host)}'s phone · play chips only`;
+}
+
+// raise controls
+let raiseCtx = null;
+function setupRaise(h, L) {
+  const key = h.n + ':' + h.street + ':' + h.log.length;
+  if (!raiseCtx || raiseCtx.key !== key) {
+    raiseCtx = { key, L };
+    const r = $('raiseRange'), n = $('raiseNum');
+    r.min = L.minTo; r.max = L.maxTo; r.step = 1; r.value = L.minTo; n.min = L.minTo; n.max = L.maxTo; n.value = L.minTo;
+    const potAfter = E.potTotal(h) + L.toCall;
+    const to = f => Math.max(L.minTo, Math.min(L.maxTo, Math.round(h.curBet + potAfter * f)));
+    const pre = [['Min', L.minTo], ['½ pot', to(0.5)], ['¾ pot', to(0.75)], ['Pot', to(1)], ['All-in', L.maxTo]];
+    $('presets').innerHTML = pre.map(([l, v]) => `<button type="button" data-v="${v}">${l}</button>`).join('');
+  }
+  updRaiseLabel();
+}
+function raiseVal() { return Math.max(raiseCtx.L.minTo, Math.min(raiseCtx.L.maxTo, Math.floor(Number($('raiseNum').value) || 0))); }
+function updRaiseLabel() { if (!raiseCtx) return; const v = raiseVal(); $('raiseGo').textContent = (v >= raiseCtx.L.maxTo ? 'All-in ' : raiseCtx.L.isBet ? 'Bet ' : 'Raise to ') + fmt(v); }
+$('raiseRange').addEventListener('input', () => { $('raiseNum').value = $('raiseRange').value; updRaiseLabel(); });
+$('raiseNum').addEventListener('input', () => { $('raiseRange').value = $('raiseNum').value; updRaiseLabel(); });
+$('presets').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b) return; $('raiseNum').value = b.dataset.v; $('raiseRange').value = b.dataset.v; updRaiseLabel(); });
+$('raiseCancel').addEventListener('click', () => { raiseOpen = false; render(); });
+$('raiseGo').addEventListener('click', () => { if (!raiseCtx) return; const v = raiseVal(); sendAct(v >= raiseCtx.L.maxTo ? 'allin' : 'raise', v); });
+$('actArea').addEventListener('click', e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  if (b.dataset.a === 'raise') { raiseOpen = true; raiseCtx = null; render(); return; }
+  sendAct(b.dataset.a);
+});
+$('seatArea').addEventListener('click', e => {
+  const b = e.target.closest('button[data-s]'); if (!b) return;
+  const s = b.dataset.s;
+  if (s === 'sit') { if (isHost) guestCmd(myId, 'sit'); else send({ t: 'hello', name: cleanName(LS.get('nighttable-name')) }); }
+  else send({ t: 'cmd', c: s });
+});
+$('hostBar').addEventListener('click', e => {
+  const b = e.target.closest('button[data-h]'); if (!b || !isHost) return;
+  if (b.dataset.h === 'deal') { hs.paused = false; deal(); }
+  else if (b.dataset.h === 'auto') { if (hs.auto && !hs.paused) hs.paused = true; else { hs.auto = true; hs.paused = false; hs.nextAt = Date.now() + 3000; } commit(); }
+  else if (b.dataset.h === 'foldfor') { const h = hs.hand; if (h && !h.done && h.toAct >= 0) { const id = h.players[h.toAct].id; const L = E.legal(h, h.toAct); const r = E.act(hs, secret, id, { t: L.canCheck ? 'check' : 'fold' }); if (!r.error) { hs = r.state; const s = hs.seats.find(x => x.id === id); if (s) s.away = true; afterChange(); commit(); } } }
+});
+$('sSave').addEventListener('click', () => {
+  if (!isHost) return;
+  const [sb, bb] = $('sBlinds').value.split('/').map(Number);
+  hs.settings.sb = sb; hs.settings.bb = bb; hs.settings.timer = Number($('sTimer').value);
+  hs.msg = 'Blinds now ' + sb + '/' + bb + ' from the next hand'; commit(); toast('Saved');
+});
+$('kickList').addEventListener('click', e => {
+  const b = e.target.closest('button[data-kick]'); if (!b || !isHost) return;
+  const id = b.dataset.kick;
+  if (inLiveHand(hs, id)) hs = E.forceFold(hs, secret, id).state;
+  markOut(hs, id); afterChange(); commit();
+});
+$('closeTbl').addEventListener('click', () => {
+  if (!isHost) return;
+  if ($('closeTbl').dataset.sure !== '1') { $('closeTbl').dataset.sure = '1'; $('closeTbl').textContent = 'Tap again to close the table'; return; }
+  voidHand(hs, 'Table closed'); hs.status = 'closed'; commit(); LS.del('nt-host-' + code);
+});
+
+setInterval(() => { if (code && table && !raiseOpen) render(); }, 1000);
+window.addEventListener('resize', () => render());
+// phones pause pages in the background; reconnect when it comes back
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !peer) return;
+  if (peer.disconnected && !peer.destroyed) { try { peer.reconnect(); } catch (e) {} }
+  if (!isHost && (!hostConn || !hostConn.open)) scheduleRetry();
+});
+// coming back to the same table after a reload
+{
+  const m = location.hash.match(/^#([A-Za-z]{4})$/);
+  if (m && typeof window.Peer === 'function') {
+    const c = m[1].toUpperCase();
+    let o = null; try { o = JSON.parse(LS.get('nt-host-' + c) || 'null'); } catch (e) {}
+    if (o && o.S && o.S.keys && o.S.keys[me] && o.S.host === o.S.keys[me] && o.S.status === 'open') startHosting(c, o);
+    else if (LS.get('nt-joined') === c && LS.get('nighttable-name')) joinAsGuest(c);
+  }
+}
+}
+
+</script>
+</body>
+</html>
